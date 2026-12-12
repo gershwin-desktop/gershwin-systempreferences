@@ -198,11 +198,11 @@
   domain = [NSMutableDictionary dictionaryWithDictionary: [defaults persistentDomainForName: NSGlobalDomain]];
   themeName = [nameField stringValue];
 
-  if ([themeName isEqualToString:@"GNUstep"] == YES)
-    [domain removeObjectForKey:@"GSTheme"];
-  else
-    [domain setObject:themeName
-               forKey: @"GSTheme"];
+  /* GNUstep is written out rather than removed: the system defaults name
+     the desktop's own theme, so without the user's entry the running
+     applications and the next login would fall back to that theme. */
+  [domain setObject:themeName
+             forKey: @"GSTheme"];
   [defaults setPersistentDomain: domain forName: NSGlobalDomain];
   [defaults synchronize];
 
