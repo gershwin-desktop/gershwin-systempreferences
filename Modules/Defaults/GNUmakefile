@@ -16,7 +16,8 @@ Defaults_PRINCIPAL_CLASS = Defaults
 
 Defaults_RESOURCE_FILES = \
 Defaults.tiff \
-Resources/English.lproj 
+Resources/English.lproj \
+Resources/Japanese.lproj 
 
 Defaults_LANGUAGES = \
 Resources/English

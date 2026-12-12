@@ -16,7 +16,8 @@ ModifierKeys_PRINCIPAL_CLASS = ModifierKeys
 
 ModifierKeys_RESOURCE_FILES = \
 ModifierKeys.tiff \
-Resources/English.lproj 
+Resources/English.lproj \
+Resources/Japanese.lproj 
 
 ifeq ($(findstring darwin, $(GNUSTEP_TARGET_OS)), darwin)
   ADDITIONAL_GUI_LIBS += -lGSPreferencePanes

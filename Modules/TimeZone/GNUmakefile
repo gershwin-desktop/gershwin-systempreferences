@@ -19,6 +19,7 @@ TimeZone_PRINCIPAL_CLASS = TimeZone
 TimeZone_RESOURCE_FILES = \
 TimeZone.tiff \
 Resources/English.lproj \
+Resources/Japanese.lproj \
 Resources/zones.db \
 Resources/map.tiff 
 

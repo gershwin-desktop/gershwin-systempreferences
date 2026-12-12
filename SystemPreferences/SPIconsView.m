@@ -3,7 +3,7 @@
 #include "SPIconsView.h"
 #include "SPIcon.h"
 
-#define ICONW 56
+#define ICONW 76 /* a label of about seven Japanese characters fits */
 #define ICONH 52
 #define CONTENT_MARGIN 12
 // Side margin matches METRICS_CONTENT_SIDE_MARGIN (24) used by the panes,
@@ -143,7 +143,7 @@ static NSArray<NSString *> *preferredCategoryOrder(void)
     [header release];
   }
 
-  [header setStringValue: category];
+  [header setStringValue: NSLocalizedString(category, nil)];
 
   if ([header superview] == nil) {
     [self addSubview: header];

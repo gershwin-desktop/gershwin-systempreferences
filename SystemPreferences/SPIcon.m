@@ -126,6 +126,54 @@ static inline double myrintf(double value)
   [self setNeedsDisplay:YES];
 }
 
+/* The longest head of TEXT that fits in MAXWIDTH, broken at a space when
+   there is one (English), else between any two characters (Japanese and
+   other text written without spaces). */
+static NSUInteger SPFittingLength(NSString *text, CGFloat maxWidth, NSDictionary *attributes)
+{
+  NSUInteger fit = 0, space = 0, i = 0;
+
+  while (i < [text length]) {
+    NSRange r = [text rangeOfComposedCharacterSequenceAtIndex: i];
+    if ([[text substringToIndex: NSMaxRange(r)] sizeWithAttributes: attributes].width > maxWidth)
+      break;
+    if ([text characterAtIndex: i] == ' ')
+      space = i;
+    i = NSMaxRange(r);
+    fit = i;
+  }
+  if (fit < [text length] && space > 0)
+    return space;
+  return fit;
+}
+
+/* TEXT on one line, ending in an ellipsis when it does not fit. */
+static NSString *SPTruncated(NSString *line, CGFloat maxWidth, NSDictionary *attributes)
+{
+  if ([line sizeWithAttributes: attributes].width <= maxWidth)
+    return line;
+
+  NSString *ellipsis = @"\u2026";
+  NSMutableString *shortened = [NSMutableString string];
+  NSUInteger i = 0;
+  while (i < [line length]) {
+    NSRange r = [line rangeOfComposedCharacterSequenceAtIndex: i];
+    [shortened appendString: [line substringWithRange: r]];
+    i = NSMaxRange(r);
+    NSString *candidate = [shortened stringByAppendingString: ellipsis];
+    if ([candidate sizeWithAttributes: attributes].width > maxWidth) {
+      [shortened deleteCharactersInRange:
+        NSMakeRange([shortened length] - r.length, r.length)];
+      break;
+    }
+  }
+  [shortened appendString: ellipsis];
+  return shortened;
+}
+
+/* The label on one line, or on two when it does not fit (as the labels
+   in Mac OS X's System Preferences); only the second line is shortened
+   with an ellipsis. */
 - (NSArray<NSString *> *)linesForLabel:(NSString *)label maxWidth:(CGFloat)maxWidth
 {
   if (!label.length || maxWidth <= 0) {
@@ -133,30 +181,22 @@ static inline double myrintf(double value)
   }
 
   NSDictionary *attributes = SPIconLabelAttributes();
-  NSString *line = label;
 
-  /* Single line, truncated with an ellipsis when it does not fit. */
-  CGSize size = [line sizeWithAttributes:attributes];
-  if (size.width > maxWidth) {
-    NSString *ellipsis = @"\u2026";
-    NSMutableString *shortened = [NSMutableString string];
-    NSUInteger i = 0;
-    while (i < [line length]) {
-      NSRange r = [line rangeOfComposedCharacterSequenceAtIndex: i];
-      [shortened appendString: [line substringWithRange: r]];
-      i = NSMaxRange(r);
-      NSString *candidate = [shortened stringByAppendingString: ellipsis];
-      if ([candidate sizeWithAttributes:attributes].width > maxWidth) {
-        [shortened deleteCharactersInRange:
-          NSMakeRange([shortened length] - r.length, r.length)];
-        break;
-      }
-    }
-    [shortened appendString: ellipsis];
-    line = shortened;
+  if ([label sizeWithAttributes:attributes].width <= maxWidth) {
+    return @[label];
   }
 
-  return @[line];
+  NSUInteger n = SPFittingLength(label, maxWidth, attributes);
+  if (n == 0) {
+    return @[SPTruncated(label, maxWidth, attributes)];
+  }
+  NSString *first = [label substringToIndex: n];
+  NSString *rest = [[label substringFromIndex: n]
+    stringByTrimmingCharactersInSet: [NSCharacterSet whitespaceCharacterSet]];
+  if ([rest length] == 0) {
+    return @[first];
+  }
+  return @[first, SPTruncated(rest, maxWidth, attributes)];
 }
 
 - (void)drawRect:(NSRect)dirtyRect
