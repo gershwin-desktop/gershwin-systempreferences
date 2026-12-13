@@ -5,4 +5,5 @@
   NSPrefPaneIconFile = "Defaults.tiff";
   NSPrefPaneIconLabel = Defaults;
   NSPrincipalClass = Defaults;
+  GSPrefPaneLocalizesMainView = YES;
 }

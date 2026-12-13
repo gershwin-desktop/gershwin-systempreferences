@@ -70,3 +70,8 @@
 "Network" = "\U30A4\U30F3\U30BF\U30FC\U30CD\U30C3\U30C8\U3068\U30CD\U30C3\U30C8\U30EF\U30FC\U30AF";
 "System" = "\U30B7\U30B9\U30C6\U30E0";
 "Other" = "\U305D\U306E\U4ED6";
+
+/* Layout for Japanese labels, which have no spaces to break at: a wider
+   icon cell (about seven characters) and up to two lines per label. */
+"SPIconCellWidth" = "76";
+"SPIconLabelLines" = "2";

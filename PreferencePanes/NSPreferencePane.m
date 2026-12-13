@@ -27,11 +27,15 @@
 
 /* The text a pane's nib was made with is English; after loading, each
    title, label and tooltip that has an entry in the pane's
-   Localizable.strings for the user's language is replaced by it. */
+   Localizable.strings for the user's language is replaced by it.  Only
+   for a pane that asks for it with GSPrefPaneLocalizesMainView = YES in
+   its Info.plist, so that a pane which localizes itself is left alone. */
 static NSString *PPLocalized(NSBundle *bundle, NSString *s)
 {
   if ([s length] == 0)
-    return s;
+    {
+      return s;
+    }
   return [bundle localizedStringForKey: s value: s table: nil];
 }
 
@@ -42,11 +46,15 @@ static void PPLocalizeCell(NSBundle *bundle, NSCell *cell)
       NSButtonCell *b = (NSButtonCell *)cell;
       [b setTitle: PPLocalized(bundle, [b title])];
       if ([[b alternateTitle] length] > 0)
-        [b setAlternateTitle: PPLocalized(bundle, [b alternateTitle])];
+        {
+          [b setAlternateTitle: PPLocalized(bundle, [b alternateTitle])];
+        }
     }
   else if ([cell isKindOfClass: [NSTextFieldCell class]]
            && ![cell isEditable] && [cell type] == NSTextCellType)
-    [cell setStringValue: PPLocalized(bundle, [cell stringValue])];
+    {
+      [cell setStringValue: PPLocalized(bundle, [cell stringValue])];
+    }
 }
 
 static void PPLocalizeView(NSBundle *bundle, NSView *view)
@@ -55,7 +63,9 @@ static void PPLocalizeView(NSBundle *bundle, NSView *view)
   id sub;
 
   if ([[view toolTip] length] > 0)
-    [view setToolTip: PPLocalized(bundle, [view toolTip])];
+    {
+      [view setToolTip: PPLocalized(bundle, [view toolTip])];
+    }
 
   if ([view isKindOfClass: [NSPopUpButton class]])
     {
@@ -63,22 +73,30 @@ static void PPLocalizeView(NSBundle *bundle, NSView *view)
       NSInteger i;
 
       for (i = 0; i < [p numberOfItems]; i++)
-        [[p itemAtIndex: i] setTitle: PPLocalized(bundle, [[p itemAtIndex: i] title])];
+        {
+          [[p itemAtIndex: i] setTitle: PPLocalized(bundle, [[p itemAtIndex: i] title])];
+        }
       [p synchronizeTitleAndSelectedItem];
     }
   else if ([view isKindOfClass: [NSMatrix class]])
     {
       e = [[(NSMatrix *)view cells] objectEnumerator];
       while ((sub = [e nextObject]) != nil)
-        PPLocalizeCell(bundle, sub);
+        {
+          PPLocalizeCell(bundle, sub);
+        }
     }
   else if ([view isKindOfClass: [NSControl class]])
     {
       if ([(NSControl *)view cell] != nil)
-        PPLocalizeCell(bundle, [(NSControl *)view cell]);
+        {
+          PPLocalizeCell(bundle, [(NSControl *)view cell]);
+        }
     }
   else if ([view isKindOfClass: [NSBox class]])
-    [(NSBox *)view setTitle: PPLocalized(bundle, [(NSBox *)view title])];
+    {
+      [(NSBox *)view setTitle: PPLocalized(bundle, [(NSBox *)view title])];
+    }
   else if ([view isKindOfClass: [NSTabView class]])
     {
       e = [[(NSTabView *)view tabViewItems] objectEnumerator];
@@ -101,7 +119,9 @@ static void PPLocalizeView(NSBundle *bundle, NSView *view)
 
   e = [[view subviews] objectEnumerator];
   while ((sub = [e nextObject]) != nil)
-    PPLocalizeView(bundle, sub);
+    {
+      PPLocalizeView(bundle, sub);
+    }
 }
 
 @implementation NSPreferencePane
@@ -212,7 +232,10 @@ static void PPLocalizeView(NSBundle *bundle, NSView *view)
 	}
 
       view = [self assignMainView];
-      PPLocalizeView(_bundle, view);
+      if ([[[_bundle infoDictionary] objectForKey: @"GSPrefPaneLocalizesMainView"] boolValue])
+        {
+          PPLocalizeView(_bundle, view);
+        }
       [self mainViewDidLoad];
     }
 
@@ -351,7 +374,9 @@ static void PPLocalizeView(NSBundle *bundle, NSView *view)
 
   /* The name in the user's language, from the pane's InfoPlist.strings. */
   if ([label length] == 0)
-    return label;
+    {
+      return label;
+    }
   return [_bundle localizedStringForKey: @"NSPrefPaneIconLabel" value: label table: @"InfoPlist"];
 }
 

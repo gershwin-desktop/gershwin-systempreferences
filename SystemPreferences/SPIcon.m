@@ -135,23 +135,27 @@ static NSUInteger SPFittingLength(NSString *text, CGFloat maxWidth, NSDictionary
 
   while (i < [text length]) {
     NSRange r = [text rangeOfComposedCharacterSequenceAtIndex: i];
-    if ([[text substringToIndex: NSMaxRange(r)] sizeWithAttributes: attributes].width > maxWidth)
+    if ([[text substringToIndex: NSMaxRange(r)] sizeWithAttributes: attributes].width > maxWidth) {
       break;
-    if ([text characterAtIndex: i] == ' ')
+    }
+    if ([text characterAtIndex: i] == ' ') {
       space = i;
+    }
     i = NSMaxRange(r);
     fit = i;
   }
-  if (fit < [text length] && space > 0)
+  if (fit < [text length] && space > 0) {
     return space;
+  }
   return fit;
 }
 
 /* TEXT on one line, ending in an ellipsis when it does not fit. */
 static NSString *SPTruncated(NSString *line, CGFloat maxWidth, NSDictionary *attributes)
 {
-  if ([line sizeWithAttributes: attributes].width <= maxWidth)
+  if ([line sizeWithAttributes: attributes].width <= maxWidth) {
     return line;
+  }
 
   NSString *ellipsis = @"\u2026";
   NSMutableString *shortened = [NSMutableString string];
@@ -171,9 +175,23 @@ static NSString *SPTruncated(NSString *line, CGFloat maxWidth, NSDictionary *att
   return shortened;
 }
 
-/* The label on one line, or on two when it does not fit (as the labels
-   in Mac OS X's System Preferences); only the second line is shortened
-   with an ellipsis. */
+/* How many lines a label may take: 1, shortened with an ellipsis, unless
+   the language sets "SPIconLabelLines" to 2 in its Localizable.strings. */
+static NSUInteger SPIconLabelLines(void)
+{
+  static NSUInteger lines = 0;
+
+  if (lines == 0) {
+    lines = [[[NSBundle mainBundle] localizedStringForKey: @"SPIconLabelLines"
+                                                    value: @"1"
+                                                    table: nil] intValue] >= 2 ? 2 : 1;
+  }
+  return lines;
+}
+
+/* The label on one line, or on two when it does not fit and the language
+   allows two (as the labels in Mac OS X's System Preferences); only the
+   last line is shortened with an ellipsis. */
 - (NSArray<NSString *> *)linesForLabel:(NSString *)label maxWidth:(CGFloat)maxWidth
 {
   if (!label.length || maxWidth <= 0) {
@@ -184,6 +202,9 @@ static NSString *SPTruncated(NSString *line, CGFloat maxWidth, NSDictionary *att
 
   if ([label sizeWithAttributes:attributes].width <= maxWidth) {
     return @[label];
+  }
+  if (SPIconLabelLines() < 2) {
+    return @[SPTruncated(label, maxWidth, attributes)];
   }
 
   NSUInteger n = SPFittingLength(label, maxWidth, attributes);

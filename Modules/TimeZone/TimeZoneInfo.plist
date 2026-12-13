@@ -6,4 +6,5 @@
   NSPrefPaneIconFile = "TimeZone.tiff";
   NSPrefPaneIconLabel = "Date and Time";
   NSPrincipalClass = TimeZone;
+  GSPrefPaneLocalizesMainView = YES;
 }

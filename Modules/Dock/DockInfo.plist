@@ -5,4 +5,5 @@
   NSPrefPaneIconFile = "Dock.tiff";
   NSPrefPaneIconLabel = Dock;
   NSPrincipalClass = DockPreferences;
+  GSPrefPaneLocalizesMainView = YES;
 }

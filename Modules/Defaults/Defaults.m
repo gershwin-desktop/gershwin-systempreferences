@@ -23,7 +23,7 @@
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02111 USA.
  */
 
-#import "PaneL10n.h"
+#import "../PaneL10n.h"
 #import <AppKit/AppKit.h>
 #import "Defaults.h"
 #import "AppearanceMetrics.h"

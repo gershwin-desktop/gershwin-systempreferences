@@ -77,8 +77,9 @@ static NSString *SPDisplayLabel(NSBundle *bundle)
 {
   NSString *l = [[bundle infoDictionary] objectForKey: @"NSPrefPaneIconLabel"];
 
-  if ([l length] == 0)
+  if ([l length] == 0) {
     return l;
+  }
   return [bundle localizedStringForKey: @"NSPrefPaneIconLabel" value: l table: @"InfoPlist"];
 }
 

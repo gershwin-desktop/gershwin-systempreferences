@@ -6,4 +6,5 @@
   NSPrefPaneIconFile = "ModifierKeys.tiff";
   NSPrefPaneIconLabel = "Modifier keys";
   NSPrincipalClass = ModifierKeys;
+  GSPrefPaneLocalizesMainView = YES;
 }

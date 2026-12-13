@@ -22,7 +22,7 @@
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02111 USA.
  */
 
-#import "PaneL10n.h"
+#import "../PaneL10n.h"
 #include <AppKit/AppKit.h>
 #include <stdlib.h>
 #include "ModifierKeys.h"
@@ -60,7 +60,7 @@ static NSString *menuEntries = @"\
 }
 
 + (NSString *)compatibilityReason {
-  return PPLocalizedString(@"xmodmap not found — modifier key configuration requires X11");
+  return PPLocalizedString(@"xmodmap not found - modifier key configuration requires X11");
 }
 
 - (void)mainViewDidLoad
