@@ -278,9 +278,10 @@ static NSArray<NSString *> *preferredCategoryOrder(void)
     }
   }
 
-  for (NSTextField *header in [categoryHeaders allValues]) {
-    if (![categories containsObject: [header stringValue]]) {
-      [header setHidden: YES];
+  /* By category key: a header shows the translated name, not the key. */
+  for (NSString *category in [categoryHeaders allKeys]) {
+    if (![categories containsObject: category]) {
+      [[categoryHeaders objectForKey: category] setHidden: YES];
     }
   }
 
