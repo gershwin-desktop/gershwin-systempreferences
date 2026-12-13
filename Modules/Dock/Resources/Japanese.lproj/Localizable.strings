@@ -1,0 +1,12 @@
+/* labels of the Dock preference pane */
+
+"Dock" = "Dock";
+"Show Dock" = "Dock\U3092\U8868\U793A";
+"Position:" = "\U753B\U9762\U4E0A\U306E\U4F4D\U7F6E:";
+"Left" = "\U5DE6";
+"Bottom" = "\U4E0B";
+"Right" = "\U53F3";
+"Style:" = "\U30B9\U30BF\U30A4\U30EB:";
+"Classic" = "\U30AF\U30E9\U30B7\U30C3\U30AF";
+"Modern" = "\U30E2\U30C0\U30F3";
+"Magnification" = "\U62E1\U5927";

@@ -1,0 +1,77 @@
+/* main.m:97, SystemPreferences.m:213, SystemPreferences.m:623, SystemPreferences.m:686, SystemPreferences.m:739 */
+"System Preferences" = "\U30B7\U30B9\U30C6\U30E0\U74B0\U5883\U8A2D\U5B9A";
+
+/* main.m:100 */
+"Info" = "\U60C5\U5831";
+
+/* main.m:104 */
+"Info Panel..." = "\U60C5\U5831\U30D1\U30CD\U30EB...";
+
+/* main.m:105 */
+"Help..." = "\U30D8\U30EB\U30D7...";
+
+/* main.m:108 */
+"Edit" = "\U7DE8\U96C6";
+
+/* main.m:112 */
+"Cut" = "\U30AB\U30C3\U30C8";
+
+/* main.m:113 */
+"Copy" = "\U30B3\U30D4\U30FC";
+
+/* main.m:114 */
+"Paste" = "\U30DA\U30FC\U30B9\U30C8";
+
+/* main.m:115 */
+"Select All" = "\U3059\U3079\U3066\U3092\U9078\U629E";
+
+/* main.m:118 */
+"Windows" = "\U30A6\U30A4\U30F3\U30C9\U30A6";
+
+/* main.m:122 */
+"Arrange in Front" = "\U3059\U3079\U3066\U3092\U624B\U524D\U306B\U79FB\U52D5";
+
+/* main.m:123 */
+"Miniaturize Window" = "\U3057\U307E\U3046";
+
+/* main.m:124 */
+"Close Window" = "\U30A6\U30A4\U30F3\U30C9\U30A6\U3092\U9589\U3058\U308B";
+
+/* main.m:128 */
+"Services" = "\U30B5\U30FC\U30D3\U30B9";
+
+/* main.m:135 */
+"Hide" = "\U96A0\U3059";
+
+/* main.m:136 */
+"Hide Others" = "\U307B\U304B\U3092\U96A0\U3059";
+
+/* main.m:137, SystemPreferences.m:235 */
+"Show All" = "\U3059\U3079\U3066\U3092\U8868\U793A";
+
+/* main.m:140 */
+"Quit" = "\U7D42\U4E86";
+
+/* SystemPreferences.m:248 */
+"Search" = "\U691C\U7D22";
+
+/* SystemPreferences.m:824 */
+"This preference pane is not compatible with your system." = "\U3053\U306E\U74B0\U5883\U8A2D\U5B9A\U30D1\U30CD\U30EB\U306F\U304A\U4F7F\U3044\U306E\U30B7\U30B9\U30C6\U30E0\U306B\U5BFE\U5FDC\U3057\U3066\U3044\U307E\U305B\U3093\U3002";
+
+/* SystemPreferences.m:827 */
+"Not Compatible" = "\U5BFE\U5FDC\U3057\U3066\U3044\U307E\U305B\U3093";
+
+/* SystemPreferences.m:827 */
+"OK" = "OK";
+
+/* Category headers (SPIconsView.m, looked up by name) */
+"Personal" = "\U30D1\U30FC\U30BD\U30CA\U30EB";
+"Hardware" = "\U30CF\U30FC\U30C9\U30A6\U30A7\U30A2";
+"Network" = "\U30A4\U30F3\U30BF\U30FC\U30CD\U30C3\U30C8\U3068\U30CD\U30C3\U30C8\U30EF\U30FC\U30AF";
+"System" = "\U30B7\U30B9\U30C6\U30E0";
+"Other" = "\U305D\U306E\U4ED6";
+
+/* Layout for Japanese labels, which have no spaces to break at: a wider
+   icon cell (about seven characters) and up to two lines per label. */
+"SPIconCellWidth" = "76";
+"SPIconLabelLines" = "2";

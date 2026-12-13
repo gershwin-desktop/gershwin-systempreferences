@@ -1,0 +1,8 @@
+/* Text of the Modifier Keys pane (its gorm and code) */
+"First Alternate" = "\U7B2C1 Alternate";
+"Second Alternate" = "\U7B2C2 Alternate";
+"First Command" = "\U7B2C1 Command";
+"Second Command" = "\U7B2C2 Command";
+"First Control" = "\U7B2C1 Control";
+"Second Control" = "\U7B2C2 Control";
+"xmodmap not found - modifier key configuration requires X11" = "xmodmap\U304C\U898B\U3064\U304B\U308A\U307E\U305B\U3093\U3002\U4FEE\U98FE\U30AD\U30FC\U306E\U8A2D\U5B9A\U306B\U306FX11\U304C\U5FC5\U8981\U3067\U3059";

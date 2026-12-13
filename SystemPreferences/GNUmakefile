@@ -11,7 +11,8 @@ SystemPreferences_APPLICATION_ICON = SystemPreferences.png
 SystemPreferences_HAS_RESOURCE_BUNDLE = yes
 
 SystemPreferences_RESOURCE_FILES = Resources/Images/* \
-Resources/English.lproj  
+Resources/English.lproj \
+Resources/Japanese.lproj  
 
 # The Objective-C source files to be compiled
 

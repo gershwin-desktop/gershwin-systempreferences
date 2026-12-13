@@ -16,7 +16,8 @@ InternetModule_PRINCIPAL_CLASS = InternetModule
 
 InternetModule_RESOURCE_FILES = \
 InternetModule.tiff \
-Resources/English.lproj 
+Resources/English.lproj \
+Resources/Japanese.lproj 
 
 ifeq ($(findstring darwin, $(GNUSTEP_TARGET_OS)), darwin)
   ADDITIONAL_GUI_LIBS += -lGSPreferencePanes

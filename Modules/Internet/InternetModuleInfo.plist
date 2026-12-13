@@ -6,4 +6,5 @@
   NSPrefPaneIconFile = "InternetModule.tiff";
   NSPrefPaneIconLabel = Internet;
   NSPrincipalClass = InternetModule;
+  GSPrefPaneLocalizesMainView = YES;
 }

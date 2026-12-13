@@ -3,7 +3,22 @@
 #include "SPIconsView.h"
 #include "SPIcon.h"
 
-#define ICONW 56
+/* The width of an icon's cell. A language whose labels need more room (a
+   Japanese label has no spaces to break at) sets "SPIconCellWidth" in its
+   Localizable.strings; others keep 56. */
+static CGFloat SPIconCellWidth(void)
+{
+  static CGFloat width = 0;
+
+  if (width == 0) {
+    width = [[[NSBundle mainBundle] localizedStringForKey: @"SPIconCellWidth"
+                                                    value: @"56"
+                                                    table: nil] floatValue];
+    width = MAX(width, 56);
+  }
+  return width;
+}
+#define ICONW SPIconCellWidth()
 #define ICONH 52
 #define CONTENT_MARGIN 12
 // Side margin matches METRICS_CONTENT_SIDE_MARGIN (24) used by the panes,
@@ -143,7 +158,7 @@ static NSArray<NSString *> *preferredCategoryOrder(void)
     [header release];
   }
 
-  [header setStringValue: category];
+  [header setStringValue: NSLocalizedString(category, nil)];
 
   if ([header superview] == nil) {
     [self addSubview: header];
@@ -263,9 +278,10 @@ static NSArray<NSString *> *preferredCategoryOrder(void)
     }
   }
 
-  for (NSTextField *header in [categoryHeaders allValues]) {
-    if (![categories containsObject: [header stringValue]]) {
-      [header setHidden: YES];
+  /* By category key: a header shows the translated name, not the key. */
+  for (NSString *category in [categoryHeaders allKeys]) {
+    if (![categories containsObject: category]) {
+      [[categoryHeaders objectForKey: category] setHidden: YES];
     }
   }
 

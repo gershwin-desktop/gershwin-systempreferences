@@ -1,0 +1,4 @@
+/* Text of the Date and Time pane (its gorm and code) */
+"Set Location" = "Set Location";
+"No timezone data found" = "No timezone data found";
+"Hardware clock is in UTC" = "Hardware clock is in UTC";

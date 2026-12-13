@@ -1,0 +1,3 @@
+/* Text of the Internet pane (its gorm and code) */
+"Default Web Browser" = "\U30C7\U30D5\U30A9\U30EB\U30C8\U306EWeb\U30D6\U30E9\U30A6\U30B6";
+"ifconfig not found on PATH - Network configuration requires ifconfig" = "PATH\U306Bifconfig\U304C\U898B\U3064\U304B\U308A\U307E\U305B\U3093\U3002\U30CD\U30C3\U30C8\U30EF\U30FC\U30AF\U306E\U8A2D\U5B9A\U306B\U306Fifconfig\U304C\U5FC5\U8981\U3067\U3059";

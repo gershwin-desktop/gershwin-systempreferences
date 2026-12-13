@@ -1,0 +1,8 @@
+/* Text of the Modifier Keys pane (its gorm and code) */
+"First Alternate" = "First Alternate";
+"Second Alternate" = "Second Alternate";
+"First Command" = "First Command";
+"Second Command" = "Second Command";
+"First Control" = "First Control";
+"Second Control" = "Second Control";
+"xmodmap not found - modifier key configuration requires X11" = "xmodmap not found - modifier key configuration requires X11";

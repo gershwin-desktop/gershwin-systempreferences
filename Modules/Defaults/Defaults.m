@@ -23,6 +23,7 @@
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02111 USA.
  */
 
+#import "../PaneL10n.h"
 #import <AppKit/AppKit.h>
 #import "Defaults.h"
 #import "AppearanceMetrics.h"
@@ -170,7 +171,7 @@
   CGFloat pad = METRICS_SPACE_16;
   CGFloat bottomY = METRICS_SPACE_12;
 
-  *setOut = [self buttonWithTitle:@"Set"
+  *setOut = [self buttonWithTitle:PPLocalizedString(@"Set")
                             frame:NSMakeRect(cw - pad - METRICS_BUTTON_MIN_WIDTH,
                                              bottomY,
                                              METRICS_BUTTON_MIN_WIDTH,
@@ -179,7 +180,7 @@
   [*setOut setAutoresizingMask:NSViewMinXMargin | NSViewMaxYMargin];
   [container addSubview:*setOut];
 
-  *revertOut = [self buttonWithTitle:@"Default value"
+  *revertOut = [self buttonWithTitle:PPLocalizedString(@"Default value")
                               frame:NSMakeRect(cw - pad - METRICS_BUTTON_MIN_WIDTH
                                                  - METRICS_BUTTON_HORIZ_INTERSPACE
                                                  - 110,
@@ -423,7 +424,7 @@
   [filterField setDrawsBackground:NO];
   [[filterField cell] setDrawsBackground:NO];
   [[filterField cell] setBackgroundColor:[NSColor clearColor]];
-  [filterField setPlaceholderString:@"Search"];
+  [filterField setPlaceholderString:PPLocalizedString(@"Search")];
   [filterField setTarget:self];
   [filterField setAction:@selector(filterDefaults:)];
   [[filterField cell] setSendsActionOnEndEditing:NO];
