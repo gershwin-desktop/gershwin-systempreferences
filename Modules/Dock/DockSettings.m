@@ -92,8 +92,14 @@ static NSString *const KeyMagnification = @"dockmagnification";
 
 - (DockSettingsStyle)style
 {
-  return ([[self storedValueForKey: KeyStyle] intValue] == DockSettingsStyleModern)
-    ? DockSettingsStyleModern : DockSettingsStyleClassic;
+  int style = [[self storedValueForKey: KeyStyle] intValue];
+
+  /* Workspace reads an unknown value as Classic, so the pane shows it so. */
+  if (style == DockSettingsStyleModern || style == DockSettingsStyle3D)
+    {
+      return (DockSettingsStyle)style;
+    }
+  return DockSettingsStyleClassic;
 }
 
 - (void)setStyle:(DockSettingsStyle)style
