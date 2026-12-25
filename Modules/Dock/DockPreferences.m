@@ -162,7 +162,7 @@ static const CGFloat LabelWidth = 110.0;
                                  action: @selector(positionChanged:)];
   styleLabel = [self labelWithText: [self localized: @"Style:"]];
   stylePopUp = [self popUpWithTitles:
-    [NSArray arrayWithObjects: @"Classic", @"Modern", nil]
+    [NSArray arrayWithObjects: @"Classic", @"Modern", @"3D", nil]
                               action: @selector(styleChanged:)];
   magnificationCheck = [self checkboxWithTitle: [self localized: @"Magnification"]
                                         action: @selector(magnificationChanged:)];
@@ -282,8 +282,8 @@ static const CGFloat LabelWidth = 110.0;
 {
   DockSettings *settings = [self currentSettings];
 
-  [settings setStyle: [stylePopUp indexOfSelectedItem] == 1
-    ? DockSettingsStyleModern : DockSettingsStyleClassic];
+  /* The entries are in the order of the style values. */
+  [settings setStyle: (DockSettingsStyle)[stylePopUp indexOfSelectedItem]];
   [self saveSettings: settings];
 }
 
