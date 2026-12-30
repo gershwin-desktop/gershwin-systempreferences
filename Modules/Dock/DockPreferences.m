@@ -196,7 +196,7 @@ static const CGFloat CaptionHeight = 14.0;
   stylePopUp = [self popUpWithTitles:
     [NSArray arrayWithObjects: @"Classic", @"Modern", @"3D", nil]
                               action: @selector(styleChanged:)];
-  sizeLabel = [self labelWithText: [self localized: @"Size:"]];
+  sizeLabel = [self labelWithText: [self localized: @"Magnified size:"]];
   /* The value is the number of the size, so the marks are evenly spaced and
    * only the sizes offered can be chosen; each is applied while dragging. */
   sizeSlider = [[NSSlider alloc] initWithFrame: NSZeroRect];
@@ -275,6 +275,8 @@ static const CGFloat CaptionHeight = 14.0;
   y -= gap + popH;
   [styleLabel setFrame: NSMakeRect(pad, y + 3, labelW, 17)];
   [stylePopUp setFrame: NSMakeRect(fieldX, y, cw - fieldX - pad, popH)];
+  y -= gap + checkH;
+  [magnificationCheck setFrame: NSMakeRect(fieldX, y, cw - fieldX - pad, checkH)];
   y -= gap + popH;
   [sizeLabel setFrame: NSMakeRect(pad, y + 3, labelW, 17)];
   [sizeSlider setFrame: NSMakeRect(fieldX, y, cw - fieldX - pad, popH)];
@@ -282,8 +284,6 @@ static const CGFloat CaptionHeight = 14.0;
   [smallLabel setFrame: NSMakeRect(fieldX, y, (cw - fieldX - pad) / 2, CaptionHeight)];
   [largeLabel setFrame: NSMakeRect(NSMaxX([smallLabel frame]), y,
                                    NSWidth([smallLabel frame]), CaptionHeight)];
-  y -= gap + checkH;
-  [magnificationCheck setFrame: NSMakeRect(fieldX, y, cw - fieldX - pad, checkH)];
 }
 
 #pragma mark - defaults
@@ -334,7 +334,8 @@ static const CGFloat CaptionHeight = 14.0;
 
   [positionPopUp setEnabled: visible];
   [stylePopUp setEnabled: visible];
-  [sizeSlider setEnabled: visible];
+  /* The size is that of the icon under the pointer. */
+  [sizeSlider setEnabled: visible && [settings magnificationEnabled]];
   [magnificationCheck setEnabled: visible];
 }
 
@@ -389,6 +390,7 @@ static const CGFloat CaptionHeight = 14.0;
 
   [settings setMagnificationEnabled: ([magnificationCheck state] == NSOnState)];
   [self saveSettings: settings];
+  [self reloadControls];
 }
 
 @end

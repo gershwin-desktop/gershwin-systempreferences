@@ -71,26 +71,26 @@ int main(void)
 
   START_SET("the icon size")
     s = [[DockSettings alloc] initWithDomain: [NSDictionary dictionary]];
-    PASS([DockSettings iconSizeCount] == 5, "five sizes are offered");
-    PASS([s iconSizeIndex] == 3, "the size defaults to 96");
+    PASS([DockSettings iconSizeCount] == 3, "three sizes are offered");
+    PASS([s iconSizeIndex] == 1, "the size defaults to 96");
     [s setIconSizeIndex: 0];
     PASS_EQUAL([[s changedDomain] objectForKey: @"docklargesize"],
-               [NSNumber numberWithInt: 32], "the first size is stored as 32");
-    [s setIconSizeIndex: 4];
+               [NSNumber numberWithInt: 64], "the first size is stored as 64");
+    [s setIconSizeIndex: 2];
     PASS_EQUAL([[s changedDomain] objectForKey: @"docklargesize"],
                [NSNumber numberWithInt: 128], "the last size is stored as 128");
-    PASS([s iconSizeIndex] == 4, "a size that was set is read back");
+    PASS([s iconSizeIndex] == 2, "a size that was set is read back");
     RELEASE(s);
     s = [[DockSettings alloc] initWithDomain:
       [NSDictionary dictionaryWithObject: [NSNumber numberWithInt: 70]
                                   forKey: @"docklargesize"]];
-    PASS([s iconSizeIndex] == 2, "70 shows at the nearest size, 64");
+    PASS([s iconSizeIndex] == 0, "70 shows at the nearest size, 64");
     PASS([[s changedDomain] count] == 0, "and is not rewritten by reading it");
     RELEASE(s);
     s = [[DockSettings alloc] initWithDomain:
       [NSDictionary dictionaryWithObject: [NSNumber numberWithInt: 500]
                                   forKey: @"docklargesize"]];
-    PASS([s iconSizeIndex] == 4, "a size above the range shows at the largest");
+    PASS([s iconSizeIndex] == 2, "a size above the range shows at the largest");
     RELEASE(s);
   END_SET("the icon size")
 

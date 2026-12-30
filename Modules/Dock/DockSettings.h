@@ -41,8 +41,9 @@ typedef enum {
 - (BOOL)magnificationEnabled;
 - (void)setMagnificationEnabled:(BOOL)enabled;
 
-/* The sizes offered are the standard icon sizes in the range of the Dock,
- * each drawn sharply, and are counted from the smallest.  A stored size
+/* What the icon under the pointer grows to.  The sizes offered are the
+ * standard icon sizes above the 48 of an icon at rest, up to the largest the
+ * Dock draws, and are counted from the smallest.  A stored size
  * between them reads as the nearest. */
 + (NSInteger)iconSizeCount;
 - (NSInteger)iconSizeIndex;

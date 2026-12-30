@@ -11,7 +11,7 @@ static NSString *const KeyStyle = @"dockstyle";
 static NSString *const KeyMagnification = @"dockmagnification";
 static NSString *const KeyIconSize = @"docklargesize";
 
-static const int IconSizes[] = { 32, 48, 64, 96, 128 };
+static const int IconSizes[] = { 64, 96, 128 };
 static const NSInteger IconSizeCount = sizeof(IconSizes) / sizeof(IconSizes[0]);
 static const int DefaultIconSize = 96;
 
