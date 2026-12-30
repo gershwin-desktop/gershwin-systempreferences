@@ -29,6 +29,7 @@
 #import "SystemPreferences.h"
 #import "SPIconsView.h"
 #import "SPIcon.h"
+#import "SPDefaultsWatcher.h"
 
 // Private libdispatch API for integrating the main queue with a foreign run loop.
 // Without this, blocks dispatched to dispatch_get_main_queue() from background
@@ -96,6 +97,7 @@ NSString * const kSystemPreferencesServiceName = @"io.github.gershwin-desktop.Sy
   RELEASE (showAllButt);
   RELEASE (lazyPaneCache);
   RELEASE (pendingTarget);
+  RELEASE (defaultsWatcher);
     
   [super dealloc];
 }
@@ -286,6 +288,7 @@ NSString * const kSystemPreferencesServiceName = @"io.github.gershwin-desktop.Sy
 {
   NSTimeInterval t_start = [NSDate timeIntervalSinceReferenceDate];
 
+  defaultsWatcher = [SPDefaultsWatcher new];
   [window makeKeyAndOrderFront: nil];
   [window makeFirstResponder: searchField];
   NSLog(@"[TIMER] makeKeyAndOrderFront: %.4fs  launching deferred pane load",
