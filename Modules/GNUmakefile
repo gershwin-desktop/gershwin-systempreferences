@@ -7,7 +7,6 @@ SUBPROJECTS = \
 	Appearance \
 	DesktopBackground \
         TimeZone \
-        ModifierKeys \
         Defaults \
 	Dock \
 	Internet
@@ -20,4 +19,7 @@ include $(GNUSTEP_MAKEFILES)/aggregate.make
 
 -include GNUmakefile.postamble
 
-
+# Modifier Keys was a pane of its own before it became a tab of the Keyboard
+# pane; an update must not leave the old one beside it.
+after-install::
+	$(ECHO_NOTHING)rm -rf $(GNUSTEP_BUNDLES)/ModifierKeys.prefPane$(END_ECHO)
