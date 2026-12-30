@@ -3,7 +3,8 @@
 #include "SPIconsView.h"
 #include "SPIcon.h"
 
-#define ICONW 56
+// Wide enough for the names of the panes, seven to a row.
+#define ICONW 80
 #define ICONH 52
 #define CONTENT_MARGIN 12
 // Side margin matches METRICS_CONTENT_SIDE_MARGIN (24) used by the panes,
@@ -14,7 +15,7 @@
 #define HEADER_HEIGHT 14
 #define HEADER_ICON_GAP 6
 #define CATEGORY_SPACING 6
-#define ICON_HORIZONTAL_SPACING 18
+#define ICON_HORIZONTAL_SPACING 5
 #define ICON_VERTICAL_SPACING 4
 
 static NSArray<NSString *> *preferredCategoryOrder(void)
