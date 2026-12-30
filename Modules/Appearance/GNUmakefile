@@ -3,20 +3,25 @@ RPM_DISABLE_RELOCATABLE=YES
 include $(GNUSTEP_MAKEFILES)/common.make
 GNUSTEP_INSTALLATION_DOMAIN = SYSTEM
 
-BUNDLE_NAME = FontModule
+BUNDLE_NAME = Appearance
 BUNDLE_EXTENSION = .prefPane
 
-FontModule_HAS_RESOURCE_BUNDLE = yes
+Appearance_HAS_RESOURCE_BUNDLE = yes
 
 OBJCFLAGS += -Wall
 
-FontModule_OBJC_FILES = FontModule.m 
+Appearance_OBJC_FILES = AppearancePreferences.m Themes.m FontModule.m
 
-FontModule_PRINCIPAL_CLASS = FontModule
+Appearance_PRINCIPAL_CLASS = AppearancePreferences
 
-FontModule_RESOURCE_FILES = \
-FontModule.tiff \
+Appearance_RESOURCE_FILES = \
+Appearance.tiff \
+gnustep_preview_128.tiff \
+no_preview.tiff \
 Resources/English.lproj 
+
+Appearance_LANGUAGES = \
+Resources/English
 
 ifeq ($(findstring darwin, $(GNUSTEP_TARGET_OS)), darwin)
   ADDITIONAL_GUI_LIBS += -lGSPreferencePanes
@@ -28,4 +33,5 @@ include $(GNUSTEP_MAKEFILES)/bundle.make
 
 -include GNUmakefile.preamble
 -include GNUmakefile.postamble
+
 

@@ -5,7 +5,7 @@
  * Author: Riccardo Mottola <rmottola@users.sf.net>
  * Date: October 2009
  *
- * This file is part of the GNUstep ColorSchemes Themes Preference Pane
+ * This file is part of the GNUstep Appearance Preference Pane
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -29,17 +29,17 @@
 
 @interface Themes : NSPreferencePane
 {
-  IBOutlet NSMatrix	*matrix;
-  IBOutlet NSImageView  *previewView;
-  IBOutlet NSTextField  *nameField;
-  IBOutlet NSTextView   *detailsView;
-  IBOutlet NSTextView   *authorsView;
-  IBOutlet NSTextField  *versionField;
-  IBOutlet NSTextField  *licenseField;
+  /* All owned by the main view. */
+  NSMatrix	*matrix;
+  NSImageView  *previewView;
+  NSTextField  *nameField;
+  NSTextView   *detailsView;
+  NSTextView   *authorsView;
+  NSTextField  *versionField;
+  NSTextField  *licenseField;
 }
 
 
-- (IBAction)apply: (id)sender;
 - (IBAction)save: (id)sender;
 - (void) changeSelection: (id)sender;
 - (void) loadThemes: (id)sender;

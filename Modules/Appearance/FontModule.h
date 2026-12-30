@@ -21,12 +21,11 @@
 
 @interface FontModule :  NSPreferencePane
 {
-  id keyPopup;
-  id setButton;
-  id previewTextField;
+  /* All owned by the main view. */
+  NSPopUpButton *keyPopup;
+  NSTextField *previewTextField;
 
   NSArray *fontKeys;
-  NSDictionary *fontDescriptions;
 }
 - (void) keyPopupAction: (id)sender;
 - (void) setButtonAction: (id)sender;
