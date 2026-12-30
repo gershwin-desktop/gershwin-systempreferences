@@ -1,6 +1,7 @@
 {
   CFBundleIdentifier = io.github.gershwin-desktop.desktopbackgroundprefs;
   NSExecutable = DesktopBackground;
+  NSPrefPaneCategory = Personal;
   NSPrefPaneIconFile = "DesktopBackground.tiff";
   NSPrefPaneIconLabel = Desktop;
   NSPrincipalClass = DesktopBackgroundPreferences;

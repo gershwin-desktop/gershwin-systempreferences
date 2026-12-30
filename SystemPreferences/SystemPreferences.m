@@ -37,30 +37,7 @@
 extern int _dispatch_get_main_queue_handle_4CF(void);
 extern void _dispatch_main_queue_callback_4CF(void *msg);
 
-static NSArray<NSDictionary *> *kCategoryRules = nil;
-
-static void ensureCategoryRules(void)
-{
-  if (kCategoryRules == nil) {
-   kCategoryRules = [[NSArray alloc] initWithObjects:
-    @{ @"name": @"Personal",
-      @"keywords": @[ @"appearance", @"desktop", @"dock", @"language", @"text", @"security", @"spotlight", @"accessibility", @"fonts", @"colors", @"themes", @"global", @"screensaver" ],
-      @"identifiers": @[] },
-    @{ @"name": @"Hardware",
-      @"keywords": @[ @"cd", @"dvd", @"display", @"energy", @"keyboard", @"mouse", @"trackpad", @"printer", @"sound", @"displays" ],
-      @"identifiers": @[] },
-    @{ @"name": @"Network",
-      @"keywords": @[ @"network", @"internet", @"sharing", @"modem", @"wireless", @"wifi", @"bluetooth" ],
-      @"identifiers": @[] },
-    @{ @"name": @"System",
-      @"keywords": @[ @"accounts", @"date", @"time", @"startup", @"machine", @"timezone", @"system", @"defaults", @"modifier", @"volumes", @"filesystem", @"global" ],
-      @"identifiers": @[] },
-    nil];
-  }
-}
-
 @interface SystemPreferences ()
-- (NSString *)categoryForBundle:(NSBundle *)bundle label:(NSString *)label;
 - (NSBundle *)paneBundleForTarget:(NSString *)target;
 - (BOOL)showPaneForTarget:(NSString *)target;
 - (void)loadPaneBundlesAndCreateIcons;
@@ -398,7 +375,7 @@ NSString * const kSystemPreferencesServiceName = @"io.github.gershwin-desktop.Sy
       NSImage *image = [[NSImage alloc] initWithContentsOfFile: ipath];
       NSString *lstr = [dict objectForKey: @"NSPrefPaneIconLabel"];
       SPIcon *icon;
-      NSString *category = [self categoryForBundle: bundle label: lstr];
+      NSString *category = [dict objectForKey: @"NSPrefPaneCategory"];
 
       icon = [[SPIcon alloc] initForPane: bundle iconImage: image labelString: lstr];
 
@@ -850,54 +827,6 @@ NSString * const kSystemPreferencesServiceName = @"io.github.gershwin-desktop.Sy
   }
   NSLog(@"NSRunAlertPanel: Not Compatible — %@", reason);
   NSRunAlertPanel(@"Not Compatible", reason, @"OK", nil, nil);
-}
-
-- (NSString *)categoryForBundle:(NSBundle *)bundle label:(NSString *)label
-{
-  NSDictionary *info = [bundle infoDictionary];
-  NSString *category = [info objectForKey: @"NSPrefPaneCategory"];
-
-  if ([category length] > 0) {
-    return category;
-  }
-
-  ensureCategoryRules();
-
-  NSString *lowerLabel = [[label lowercaseString] stringByTrimmingCharactersInSet: [NSCharacterSet whitespaceAndNewlineCharacterSet]];
-  if (lowerLabel == nil) {
-    lowerLabel = @"";
-  }
-
-  NSString *bundleID = [[bundle bundleIdentifier] lowercaseString];
-  if (bundleID == nil) {
-    bundleID = @"";
-  }
-
-  for (NSDictionary *rule in kCategoryRules) {
-    NSArray *keywords = [rule objectForKey: @"keywords"];
-    for (NSString *keyword in keywords) {
-      if ([keyword length] == 0) {
-        continue;
-      }
-
-      if ([lowerLabel rangeOfString: keyword].location != NSNotFound) {
-        return [rule objectForKey: @"name"];
-      }
-    }
-
-    NSArray *identifiers = [rule objectForKey: @"identifiers"];
-    for (NSString *identifier in identifiers) {
-      if ([identifier length] == 0) {
-        continue;
-      }
-
-      if ([bundleID rangeOfString: identifier].location != NSNotFound) {
-        return [rule objectForKey: @"name"];
-      }
-    }
-  }
-
-  return @"Other";
 }
 
 @end

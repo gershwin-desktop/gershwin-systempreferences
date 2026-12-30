@@ -1,6 +1,7 @@
 {
   CFBundleIdentifier = io.github.gershwin-desktop.appearanceprefs;
   NSExecutable = Appearance;
+  NSPrefPaneCategory = Personal;
   NSPrefPaneIconFile = "Appearance.tiff";
   NSPrefPaneIconLabel = Appearance;
   NSPrincipalClass = AppearancePreferences;
