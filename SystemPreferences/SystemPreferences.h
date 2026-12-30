@@ -55,6 +55,8 @@ extern NSString * const kSystemPreferencesServiceName;
   NSNotificationCenter *nc;
   NSMutableDictionary *lazyPaneCache;
   NSConnection *doConn;
+  BOOL panesLoaded;
+  NSString *pendingTarget;
 }
 
 + (id)systemPreferences;

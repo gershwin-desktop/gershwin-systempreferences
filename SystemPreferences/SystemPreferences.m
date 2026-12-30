@@ -60,8 +60,8 @@ static void ensureCategoryRules(void)
 
 @interface SystemPreferences ()
 - (NSString *)categoryForBundle:(NSBundle *)bundle label:(NSString *)label;
-- (void)openPaneFromCommandLineArguments;
-- (void)openPaneNamed:(NSString *)target;
+- (NSBundle *)paneBundleForTarget:(NSString *)target;
+- (BOOL)showPaneForTarget:(NSString *)target;
 - (void)loadPaneBundlesAndCreateIcons;
 - (void)showCompatibilityAlertForPane:(id)pane;
 - (void)updateShowAllButtonState;
@@ -95,6 +95,7 @@ NSString * const kSystemPreferencesServiceName = @"io.github.gershwin-desktop.Sy
   RELEASE (searchField);
   RELEASE (showAllButt);
   RELEASE (lazyPaneCache);
+  RELEASE (pendingTarget);
     
   [super dealloc];
 }
@@ -295,9 +296,17 @@ NSString * const kSystemPreferencesServiceName = @"io.github.gershwin-desktop.Sy
             afterDelay: 0.05];
 }
 
+/* NSApplication also comes here with the arguments of the command line, so
+ * this one method opens panes by path as well as by name. */
 - (BOOL)application:(NSApplication *)app openFile:(NSString *)filename
 {
-  return NO;
+  if ([self showPaneForTarget: filename] == NO)
+    {
+      return NO;
+    }
+  [window makeKeyAndOrderFront: nil];
+  [NSApp activateIgnoringOtherApps: YES];
+  return YES;
 }
 
 - (BOOL)applicationShouldTerminateAfterLastWindowClosed:(NSApplication *)app
@@ -428,7 +437,11 @@ NSString * const kSystemPreferencesServiceName = @"io.github.gershwin-desktop.Sy
     [iconsView tile];
     NSLog(@"[TIMER]   tile: %.4fs", [NSDate timeIntervalSinceReferenceDate] - t_tile);
 
-    [self openPaneFromCommandLineArguments];
+    panesLoaded = YES;
+    if (pendingTarget != nil) {
+      [self showPaneForTarget: pendingTarget];
+      DESTROY (pendingTarget);
+    }
     NSLog(@"[TIMER] loadPaneBundlesAndCreateIcons total: %.4fs",
           [NSDate timeIntervalSinceReferenceDate] - t_start);
   }
@@ -744,43 +757,48 @@ NSString * const kSystemPreferencesServiceName = @"io.github.gershwin-desktop.Sy
   [window close];
 }
 
-- (void)openPaneFromCommandLineArguments
+/* A target is a pane's bundle identifier, its name, or the path of its
+ * bundle.  A path finds the pane of that name even if another domain's copy
+ * of it is the one in use. */
+- (NSBundle *)paneBundleForTarget:(NSString *)target
 {
-  NSArray *args = [[NSProcessInfo processInfo] arguments];
-  NSUInteger i;
-  NSString *target = nil;
+  NSString *name = target;
 
-  for (i = 1; i < [args count]; i++) {
-    NSString *arg = [args objectAtIndex: i];
-    if (![arg hasPrefix: @"-"]) {
-      target = arg;
-      break;
-    }
+  if ([[target pathExtension] isEqualToString: @"prefPane"]) {
+    name = [[target lastPathComponent] stringByDeletingPathExtension];
   }
 
-  if (target == nil) {
-    return;
-  }
-
-  [self openPaneNamed: target];
-}
-
-- (void)openPaneNamed:(NSString *)target
-{
   for (NSBundle *bndl in panes) {
-    NSString *paneName = [[bndl bundlePath] lastPathComponent];
-
-    if (paneName != nil) {
-      paneName = [paneName stringByDeletingPathExtension];
-    }
+    NSString *paneName = [[[bndl bundlePath] lastPathComponent]
+                           stringByDeletingPathExtension];
 
     if ([[bndl bundleIdentifier] isEqualToString: target]
-        || [paneName isEqualToString: target]) {
-      [window makeFirstResponder: nil];
-      [self clickOnIconOfPane: bndl];
-      break;
+        || [paneName isEqualToString: name]) {
+      return bndl;
     }
   }
+  return nil;
+}
+
+/* The panes are looked up shortly after launching, while the target of a
+ * launch arrives before that, so it is kept until they are there. */
+- (BOOL)showPaneForTarget:(NSString *)target
+{
+  NSBundle *bndl;
+
+  if (panesLoaded == NO) {
+    ASSIGN (pendingTarget, target);
+    return YES;
+  }
+
+  bndl = [self paneBundleForTarget: target];
+  if (bndl == nil) {
+    NSLog(@"No preference pane '%@'", target);
+    return NO;
+  }
+  [window makeFirstResponder: nil];
+  [self clickOnIconOfPane: bndl];
+  return YES;
 }
 
 - (oneway void)openPane:(NSString *)target
@@ -792,7 +810,7 @@ NSString * const kSystemPreferencesServiceName = @"io.github.gershwin-desktop.Sy
   if ([target length] == 0) {
     [self showIconsView];
   } else {
-    [self openPaneNamed: target];
+    [self showPaneForTarget: target];
   }
 
   [window makeKeyAndOrderFront: nil];
