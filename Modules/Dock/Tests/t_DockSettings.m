@@ -36,6 +36,19 @@ int main(void)
     RELEASE(s);
   END_SET("values read from the Workspace keys")
 
+  START_SET("the 3D style")
+    s = [[DockSettings alloc] initWithDomain:
+      [NSDictionary dictionaryWithObject: [NSNumber numberWithInt: 2]
+                                  forKey: @"dockstyle"]];
+    PASS([s style] == DockSettingsStyle3D, "dockstyle 2 is 3D");
+    RELEASE(s);
+    s = [[DockSettings alloc] initWithDomain:
+      [NSDictionary dictionaryWithObject: [NSNumber numberWithInt: 7]
+                                  forKey: @"dockstyle"]];
+    PASS([s style] == DockSettingsStyleClassic, "an unknown style reads as classic");
+    RELEASE(s);
+  END_SET("the 3D style")
+
   START_SET("writing")
     s = [[DockSettings alloc] initWithDomain: [NSDictionary dictionaryWithObject: @"keep"
                                                                          forKey: @"other"]];

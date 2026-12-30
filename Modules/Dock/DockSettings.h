@@ -14,7 +14,8 @@ typedef enum {
 
 typedef enum {
   DockSettingsStyleClassic = 0,
-  DockSettingsStyleModern = 1
+  DockSettingsStyleModern = 1,
+  DockSettingsStyle3D = 2
 } DockSettingsStyle;
 
 /* The Dock settings Workspace keeps in its defaults domain. Only keys the
