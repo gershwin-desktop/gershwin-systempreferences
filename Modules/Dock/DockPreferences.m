@@ -13,7 +13,8 @@ static NSString *const WorkspaceDomain = @"org.gnustep.Workspace";
 
 static const CGFloat PaneWidth = 640.0;
 static const CGFloat PaneHeight = 440.0;
-static const CGFloat LabelWidth = 110.0;
+static const CGFloat MinimumLabelWidth = 110.0;
+static const CGFloat CaptionHeight = 14.0;
 
 @interface DockMainView : NSView
 {
@@ -78,10 +79,37 @@ static const CGFloat LabelWidth = 110.0;
 {
   [super willSelect];
   [self reloadControls];
+  /* The menu of the Dock writes the same keys while the pane is shown. */
+  [self stopFollowingDefaults];
+  [[NSNotificationCenter defaultCenter]
+    addObserver: self
+       selector: @selector(defaultsDidChange:)
+           name: NSUserDefaultsDidChangeNotification
+         object: [NSUserDefaults standardUserDefaults]];
+}
+
+- (void)willUnselect
+{
+  [self stopFollowingDefaults];
+  [super willUnselect];
+}
+
+- (void)stopFollowingDefaults
+{
+  [[NSNotificationCenter defaultCenter]
+    removeObserver: self
+              name: NSUserDefaultsDidChangeNotification
+            object: nil];
+}
+
+- (void)defaultsDidChange:(NSNotification *)notification
+{
+  [self reloadControls];
 }
 
 - (void)dealloc
 {
+  [self stopFollowingDefaults];
   [mainView release];
   [dockBox release];
   [showCheck release];
@@ -89,6 +117,10 @@ static const CGFloat LabelWidth = 110.0;
   [positionPopUp release];
   [styleLabel release];
   [stylePopUp release];
+  [sizeLabel release];
+  [sizeSlider release];
+  [smallLabel release];
+  [largeLabel release];
   [magnificationCheck release];
   [super dealloc];
 }
@@ -146,7 +178,7 @@ static const CGFloat LabelWidth = 110.0;
   [view setAutoresizingMask: NSViewWidthSizable | NSViewHeightSizable];
   mainView = view;
 
-  /* Four related controls, so one group box. */
+  /* All of it is about the Dock, so one group box. */
   dockBox = [[NSBox alloc] initWithFrame: NSZeroRect];
   [dockBox setBoxType: NSBoxPrimary];
   [dockBox setBorderType: NSBezelBorder];
@@ -164,6 +196,22 @@ static const CGFloat LabelWidth = 110.0;
   stylePopUp = [self popUpWithTitles:
     [NSArray arrayWithObjects: @"Classic", @"Modern", @"3D", nil]
                               action: @selector(styleChanged:)];
+  sizeLabel = [self labelWithText: [self localized: @"Size:"]];
+  /* The value is the number of the size, so the marks are evenly spaced and
+   * only the sizes offered can be chosen; each is applied while dragging. */
+  sizeSlider = [[NSSlider alloc] initWithFrame: NSZeroRect];
+  [sizeSlider setMinValue: 0];
+  [sizeSlider setMaxValue: [DockSettings iconSizeCount] - 1];
+  [sizeSlider setNumberOfTickMarks: [DockSettings iconSizeCount]];
+  [sizeSlider setAllowsTickMarkValuesOnly: YES];
+  [sizeSlider setContinuous: YES];
+  [sizeSlider setTarget: self];
+  [sizeSlider setAction: @selector(sizeChanged:)];
+  smallLabel = [self labelWithText: [self localized: @"Small"]];
+  [smallLabel setFont: METRICS_FONT_SYSTEM_REGULAR_11];
+  [smallLabel setAlignment: NSTextAlignmentLeft];
+  largeLabel = [self labelWithText: [self localized: @"Large"]];
+  [largeLabel setFont: METRICS_FONT_SYSTEM_REGULAR_11];
   magnificationCheck = [self checkboxWithTitle: [self localized: @"Magnification"]
                                         action: @selector(magnificationChanged:)];
 
@@ -172,10 +220,25 @@ static const CGFloat LabelWidth = 110.0;
   [[dockBox contentView] addSubview: positionPopUp];
   [[dockBox contentView] addSubview: styleLabel];
   [[dockBox contentView] addSubview: stylePopUp];
+  [[dockBox contentView] addSubview: sizeLabel];
+  [[dockBox contentView] addSubview: sizeSlider];
+  [[dockBox contentView] addSubview: smallLabel];
+  [[dockBox contentView] addSubview: largeLabel];
   [[dockBox contentView] addSubview: magnificationCheck];
 
   [self relayoutForSize: [view bounds].size];
   return view;
+}
+
+/* Wide enough for the longest label in the user's language. */
+- (CGFloat)labelWidth
+{
+  CGFloat width = MinimumLabelWidth;
+
+  width = MAX(width, ceil([[positionLabel cell] cellSize].width));
+  width = MAX(width, ceil([[styleLabel cell] cellSize].width));
+  width = MAX(width, ceil([[sizeLabel cell] cellSize].width));
+  return width;
 }
 
 - (void)relayoutForSize:(NSSize)size
@@ -187,8 +250,9 @@ static const CGFloat LabelWidth = 110.0;
   /* title inset + top pad + rows + bottom pad, see gershwin-ui-metrics */
   const CGFloat titleInset = 14.0;
   CGFloat boxH = titleInset + pad + checkH + gap + popH + gap + popH + gap
-                 + checkH + pad;
+                 + popH + CaptionHeight + gap + checkH + pad;
   CGFloat boxW = size.width - 2 * METRICS_CONTENT_SIDE_MARGIN;
+  CGFloat labelW = [self labelWidth];
   CGFloat cw, ch, y, fieldX;
 
   if (dockBox == nil)
@@ -201,37 +265,50 @@ static const CGFloat LabelWidth = 110.0;
 
   cw = [[dockBox contentView] bounds].size.width;
   ch = [[dockBox contentView] bounds].size.height;
-  fieldX = pad + LabelWidth + gap;
+  fieldX = pad + labelW + gap;
 
   y = ch - pad - checkH;
   [showCheck setFrame: NSMakeRect(pad, y, cw - 2 * pad, checkH)];
   y -= gap + popH;
-  [positionLabel setFrame: NSMakeRect(pad, y + 3, LabelWidth, 17)];
+  [positionLabel setFrame: NSMakeRect(pad, y + 3, labelW, 17)];
   [positionPopUp setFrame: NSMakeRect(fieldX, y, cw - fieldX - pad, popH)];
   y -= gap + popH;
-  [styleLabel setFrame: NSMakeRect(pad, y + 3, LabelWidth, 17)];
+  [styleLabel setFrame: NSMakeRect(pad, y + 3, labelW, 17)];
   [stylePopUp setFrame: NSMakeRect(fieldX, y, cw - fieldX - pad, popH)];
+  y -= gap + popH;
+  [sizeLabel setFrame: NSMakeRect(pad, y + 3, labelW, 17)];
+  [sizeSlider setFrame: NSMakeRect(fieldX, y, cw - fieldX - pad, popH)];
+  y -= CaptionHeight;
+  [smallLabel setFrame: NSMakeRect(fieldX, y, (cw - fieldX - pad) / 2, CaptionHeight)];
+  [largeLabel setFrame: NSMakeRect(NSMaxX([smallLabel frame]), y,
+                                   NSWidth([smallLabel frame]), CaptionHeight)];
   y -= gap + checkH;
   [magnificationCheck setFrame: NSMakeRect(fieldX, y, cw - fieldX - pad, checkH)];
 }
 
 #pragma mark - defaults
 
+/* A domain of another application is read from its file only once, so a new
+ * reader is needed to see what was written since. */
+- (NSUserDefaults *)freshDefaults
+{
+  NSUserDefaults *defaults = [[NSUserDefaults new] autorelease];
+
+  [defaults synchronize];
+  return defaults;
+}
+
 - (DockSettings *)currentSettings
 {
-  NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
-
-  /* Another process (Workspace) may have written since we last looked. */
-  [defaults synchronize];
   return [[[DockSettings alloc] initWithDomain:
-    [defaults persistentDomainForName: WorkspaceDomain]] autorelease];
+    [[self freshDefaults] persistentDomainForName: WorkspaceDomain]] autorelease];
 }
 
 /* Merge only the changed keys into the domain, so nothing else Workspace
  * keeps there is rewritten. */
 - (void)saveSettings:(DockSettings *)settings
 {
-  NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
+  NSUserDefaults *defaults = [self freshDefaults];
   NSMutableDictionary *domain;
 
   domain = [[[defaults persistentDomainForName: WorkspaceDomain] mutableCopy] autorelease];
@@ -251,10 +328,13 @@ static const CGFloat LabelWidth = 110.0;
   [positionPopUp selectItemAtIndex:
     [DockSettings popupIndexForPosition: [settings position]]];
   [stylePopUp selectItemAtIndex: [settings style]];
+  [sizeSlider setIntegerValue: [settings iconSizeIndex]];
+  shownSizeIndex = [settings iconSizeIndex];
   [magnificationCheck setState: [settings magnificationEnabled] ? NSOnState : NSOffState];
 
   [positionPopUp setEnabled: visible];
   [stylePopUp setEnabled: visible];
+  [sizeSlider setEnabled: visible];
   [magnificationCheck setEnabled: visible];
 }
 
@@ -284,6 +364,22 @@ static const CGFloat LabelWidth = 110.0;
 
   /* The entries are in the order of the style values. */
   [settings setStyle: (DockSettingsStyle)[stylePopUp indexOfSelectedItem]];
+  [self saveSettings: settings];
+}
+
+- (void)sizeChanged:(id)sender
+{
+  NSInteger index = [sizeSlider integerValue];
+  DockSettings *settings;
+
+  /* The slider reports every move of the mouse; only a new size is written. */
+  if (index == shownSizeIndex)
+    {
+      return;
+    }
+  shownSizeIndex = index;
+  settings = [self currentSettings];
+  [settings setIconSizeIndex: index];
   [self saveSettings: settings];
 }
 

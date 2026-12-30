@@ -41,6 +41,13 @@ typedef enum {
 - (BOOL)magnificationEnabled;
 - (void)setMagnificationEnabled:(BOOL)enabled;
 
+/* The sizes offered are the standard icon sizes in the range of the Dock,
+ * each drawn sharply, and are counted from the smallest.  A stored size
+ * between them reads as the nearest. */
++ (NSInteger)iconSizeCount;
+- (NSInteger)iconSizeIndex;
+- (void)setIconSizeIndex:(NSInteger)index;
+
 /* Only the keys that were set since -initWithDomain:. */
 - (NSDictionary *)changedDomain;
 

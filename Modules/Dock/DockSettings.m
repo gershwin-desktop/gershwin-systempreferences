@@ -9,6 +9,11 @@ static NSString *const KeyPosition = @"dockposition";
 static NSString *const KeyHidden = @"hidedock";
 static NSString *const KeyStyle = @"dockstyle";
 static NSString *const KeyMagnification = @"dockmagnification";
+static NSString *const KeyIconSize = @"docklargesize";
+
+static const int IconSizes[] = { 32, 48, 64, 96, 128 };
+static const NSInteger IconSizeCount = sizeof(IconSizes) / sizeof(IconSizes[0]);
+static const int DefaultIconSize = 96;
 
 @implementation DockSettings
 
@@ -117,6 +122,33 @@ static NSString *const KeyMagnification = @"dockmagnification";
 - (void)setMagnificationEnabled:(BOOL)enabled
 {
   [changes setObject: [NSNumber numberWithBool: enabled] forKey: KeyMagnification];
+}
+
++ (NSInteger)iconSizeCount
+{
+  return IconSizeCount;
+}
+
+- (NSInteger)iconSizeIndex
+{
+  id value = [self storedValueForKey: KeyIconSize];
+  int size = (value == nil) ? DefaultIconSize : [value intValue];
+  NSInteger nearest = 0;
+  NSInteger i;
+
+  for (i = 1; i < IconSizeCount; i++)
+    {
+      if (abs(IconSizes[i] - size) < abs(IconSizes[nearest] - size))
+        {
+          nearest = i;
+        }
+    }
+  return nearest;
+}
+
+- (void)setIconSizeIndex:(NSInteger)index
+{
+  [changes setObject: [NSNumber numberWithInt: IconSizes[index]] forKey: KeyIconSize];
 }
 
 - (NSDictionary *)changedDomain

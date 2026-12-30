@@ -69,6 +69,31 @@ int main(void)
     RELEASE(s);
   END_SET("writing")
 
+  START_SET("the icon size")
+    s = [[DockSettings alloc] initWithDomain: [NSDictionary dictionary]];
+    PASS([DockSettings iconSizeCount] == 5, "five sizes are offered");
+    PASS([s iconSizeIndex] == 3, "the size defaults to 96");
+    [s setIconSizeIndex: 0];
+    PASS_EQUAL([[s changedDomain] objectForKey: @"docklargesize"],
+               [NSNumber numberWithInt: 32], "the first size is stored as 32");
+    [s setIconSizeIndex: 4];
+    PASS_EQUAL([[s changedDomain] objectForKey: @"docklargesize"],
+               [NSNumber numberWithInt: 128], "the last size is stored as 128");
+    PASS([s iconSizeIndex] == 4, "a size that was set is read back");
+    RELEASE(s);
+    s = [[DockSettings alloc] initWithDomain:
+      [NSDictionary dictionaryWithObject: [NSNumber numberWithInt: 70]
+                                  forKey: @"docklargesize"]];
+    PASS([s iconSizeIndex] == 2, "70 shows at the nearest size, 64");
+    PASS([[s changedDomain] count] == 0, "and is not rewritten by reading it");
+    RELEASE(s);
+    s = [[DockSettings alloc] initWithDomain:
+      [NSDictionary dictionaryWithObject: [NSNumber numberWithInt: 500]
+                                  forKey: @"docklargesize"]];
+    PASS([s iconSizeIndex] == 4, "a size above the range shows at the largest");
+    RELEASE(s);
+  END_SET("the icon size")
+
   START_SET("popup order")
     PASS([DockSettings positionForPopupIndex: 0] == DockSettingsPositionLeft, "row 0 left");
     PASS([DockSettings positionForPopupIndex: 1] == DockSettingsPositionBottom, "row 1 bottom");

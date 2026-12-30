@@ -6,7 +6,7 @@
 #import <Foundation/Foundation.h>
 #import "PreferencePanes.h"
 
-@class NSBox, NSButton, NSPopUpButton, NSTextField;
+@class NSBox, NSButton, NSPopUpButton, NSSlider, NSTextField;
 
 @interface DockPreferences : NSPreferencePane
 {
@@ -17,6 +17,11 @@
   NSPopUpButton *positionPopUp;
   NSTextField *styleLabel;
   NSPopUpButton *stylePopUp;
+  NSTextField *sizeLabel;
+  NSSlider *sizeSlider;
+  NSInteger shownSizeIndex;
+  NSTextField *smallLabel;
+  NSTextField *largeLabel;
   NSButton *magnificationCheck;
 }
 
