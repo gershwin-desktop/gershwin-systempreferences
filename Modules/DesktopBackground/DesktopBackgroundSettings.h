@@ -13,6 +13,11 @@ typedef enum {
   DesktopBackgroundStyleScale = 3
 } DesktopBackgroundStyle;
 
+/* Where a picture goes on a screen, both in the same units, with the origin at
+ * the bottom left; for tiles, where the first one goes, at the top left. */
+NSRect DesktopBackgroundPictureRect(NSSize picture, NSSize screen,
+                                    DesktopBackgroundStyle style);
+
 /* The desktop background settings Workspace keeps in the "desktopinfo"
  * dictionary of its defaults domain. */
 @interface DesktopBackgroundSettings : NSObject

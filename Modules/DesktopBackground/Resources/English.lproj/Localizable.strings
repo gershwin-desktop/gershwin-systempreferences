@@ -1,4 +1,4 @@
-/* labels of the Desktop Background preference pane */
+/* labels of the Desktop preference pane */
 
 "Desktop Background" = "Desktop Background";
 "Color:" = "Color:";
@@ -6,7 +6,8 @@
 "Image:" = "Image:";
 "Choose..." = "Choose...";
 "None" = "None";
-"Style:" = "Style:";
+"Placement:" = "Placement:";
+"Drop a picture file here" = "Drop a picture file here";
 "Center" = "Center";
 "Fit" = "Fit";
 "Tile" = "Tile";

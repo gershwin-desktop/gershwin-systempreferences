@@ -17,8 +17,8 @@ int main(void)
   START_SET("defaults of an empty domain match Workspace")
     s = [[DesktopBackgroundSettings alloc] initWithDomain: [NSDictionary dictionary]];
     [s getRed: &r green: &g blue: &b alpha: &a];
-    PASS(r == (CGFloat)0.39f && g == (CGFloat)0.51f && b == (CGFloat)0.57f && a == 1.0,
-         "color defaults to Workspace's blue-grey");
+    PASS(r == (CGFloat)0.37f && g == (CGFloat)0.40f && b == (CGFloat)0.44f && a == 1.0,
+         "color defaults to the grey of the desktop");
     PASS(![s useImage], "no image by default");
     PASS([s imagePath] == nil, "no image path by default");
     PASS([s style] == DesktopBackgroundStyleCenter, "style defaults to center");
@@ -66,6 +66,20 @@ int main(void)
                "keys the pane does not own survive");
     RELEASE(s);
   END_SET("writing keeps the other desktopinfo keys")
+
+  START_SET("where the picture goes")
+    NSSize screen = NSMakeSize(200, 100);
+
+    PASS(NSEqualRects(DesktopBackgroundPictureRect(NSMakeSize(50, 40), screen,
+      DesktopBackgroundStyleCenter), NSMakeRect(75, 30, 50, 40)), "center keeps the size");
+    PASS(NSEqualRects(DesktopBackgroundPictureRect(NSMakeSize(50, 40), screen,
+      DesktopBackgroundStyleFit), NSMakeRect(0, 0, 200, 100)), "fit fills the screen");
+    PASS(NSEqualRects(DesktopBackgroundPictureRect(NSMakeSize(50, 40), screen,
+      DesktopBackgroundStyleTile), NSMakeRect(0, 60, 50, 40)), "tiles start at the top left");
+    PASS(NSEqualRects(DesktopBackgroundPictureRect(NSMakeSize(50, 50), screen,
+      DesktopBackgroundStyleScale), NSMakeRect(50, 0, 100, 100)),
+      "scale keeps the proportions");
+  END_SET("where the picture goes")
 
   DESTROY(pool);
   return 0;
