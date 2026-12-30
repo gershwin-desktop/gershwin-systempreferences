@@ -64,6 +64,7 @@ static void ensureCategoryRules(void)
 - (void)openPaneNamed:(NSString *)target;
 - (void)loadPaneBundlesAndCreateIcons;
 - (void)showCompatibilityAlertForPane:(id)pane;
+- (void)updateShowAllButtonState;
 @end
 
 static SystemPreferences *systemPreferences = nil;
@@ -227,7 +228,8 @@ NSString * const kSystemPreferencesServiceName = @"io.github.gershwin-desktop.Sy
   [showAllButt setButtonType: NSMomentaryPushInButton];
   [showAllButt setTarget: self];
   [showAllButt setAction: @selector(showAll:)];
-  [showAllButt setEnabled: YES];
+  // Starts with the icons view, so there is no pane to go back from yet
+  [showAllButt setHidden: YES];
   [showAllButt setAutoresizingMask: NSViewMaxXMargin | NSViewMinYMargin];
   [topBar addSubview: showAllButt];
 
@@ -331,6 +333,7 @@ NSString * const kSystemPreferencesServiceName = @"io.github.gershwin-desktop.Sy
         }
       }
 
+      [self updateShowAllButtonState];
       [self updateDefaults];
     }
   return YES;
@@ -618,7 +621,14 @@ NSString * const kSystemPreferencesServiceName = @"io.github.gershwin-desktop.Sy
 
   // Do not resize or animate the window when switching panes.
 
-  [showAllButt setEnabled: YES];
+  [self updateShowAllButtonState];
+}
+
+// Show All only makes sense while a pane is loaded; on the icons view it
+// would do nothing but clear the search field, which ESC already covers.
+- (void)updateShowAllButtonState
+{
+  [showAllButt setHidden: (currentPane == nil)];
 }
 
 - (void)showAll:(id)sender
@@ -680,6 +690,7 @@ NSString * const kSystemPreferencesServiceName = @"io.github.gershwin-desktop.Sy
     // Do not resize or animate the window when returning to icons view.
 
     currentPane = nil;
+    [self updateShowAllButtonState];
   }
 }
 
@@ -722,6 +733,7 @@ NSString * const kSystemPreferencesServiceName = @"io.github.gershwin-desktop.Sy
   [(NSBox *)prefsBox setContentView: iconsView];
   [currentPane didUnselect];
   currentPane = nil;
+  [self updateShowAllButtonState];
   // Ensure search field is visible again when the icons view is shown
   if (searchField) {
     [searchField setHidden: NO];
