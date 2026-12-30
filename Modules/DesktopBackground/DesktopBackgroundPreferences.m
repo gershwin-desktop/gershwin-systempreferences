@@ -187,16 +187,16 @@ static const CGFloat PreviewWidth = 224.0;
   [backgroundBox setBoxType: NSBoxPrimary];
   [backgroundBox setBorderType: NSBezelBorder];
   [backgroundBox setTitlePosition: NSAtTop];
-  [backgroundBox setTitle: [self localized: @"Desktop Background"]];
+  [backgroundBox setTitle: [self localized: @"Desktop Picture"]];
   [view addSubview: backgroundBox];
 
   colorLabel = [self labelWithText: [self localized: @"Color:"]];
   colorWell = [[NSColorWell alloc] initWithFrame: NSZeroRect];
   [colorWell setTarget: self];
   [colorWell setAction: @selector(colorChanged:)];
-  useImageCheck = [self checkboxWithTitle: [self localized: @"Use Image"]
+  useImageCheck = [self checkboxWithTitle: [self localized: @"Use Picture"]
                                    action: @selector(useImageChanged:)];
-  imageLabel = [self labelWithText: [self localized: @"Image:"]];
+  imageLabel = [self labelWithText: [self localized: @"Picture:"]];
   imageField = [self labelWithText: @""];
   [imageField setAlignment: NSTextAlignmentLeft];
   [[imageField cell] setLineBreakMode: NSLineBreakByTruncatingMiddle];

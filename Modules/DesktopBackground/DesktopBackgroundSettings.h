@@ -18,7 +18,7 @@ typedef enum {
 NSRect DesktopBackgroundPictureRect(NSSize picture, NSSize screen,
                                     DesktopBackgroundStyle style);
 
-/* The desktop background settings Workspace keeps in the "desktopinfo"
+/* The desktop picture settings Workspace keeps in the "desktopinfo"
  * dictionary of its defaults domain. */
 @interface DesktopBackgroundSettings : NSObject
 {

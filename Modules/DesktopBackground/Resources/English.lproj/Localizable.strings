@@ -1,9 +1,9 @@
 /* labels of the Desktop preference pane */
 
-"Desktop Background" = "Desktop Background";
+"Desktop Picture" = "Desktop Picture";
 "Color:" = "Color:";
-"Use Image" = "Use Image";
-"Image:" = "Image:";
+"Use Picture" = "Use Picture";
+"Picture:" = "Picture:";
 "Choose..." = "Choose...";
 "None" = "None";
 "Placement:" = "Placement:";

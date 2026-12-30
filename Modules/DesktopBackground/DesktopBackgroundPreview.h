@@ -13,7 +13,7 @@
 - (void)preview:(DesktopBackgroundPreview *)preview didReceivePicture:(NSString *)path;
 @end
 
-/* A small screen showing the desktop background as set, and where a picture
+/* A small screen showing the desktop as set, and where a picture
  * file is dropped to become the picture of the desktop. */
 @interface DesktopBackgroundPreview : NSView
 {
