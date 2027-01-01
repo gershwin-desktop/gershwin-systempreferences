@@ -17,7 +17,8 @@ DesktopBackground_PRINCIPAL_CLASS = DesktopBackgroundPreferences
 
 DesktopBackground_RESOURCE_FILES = \
 DesktopBackground.tiff \
-Resources/English.lproj 
+Resources/English.lproj \
+Resources/Japanese.lproj 
 
 DesktopBackground_LANGUAGES = \
 Resources/English

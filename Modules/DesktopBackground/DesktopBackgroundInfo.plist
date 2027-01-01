@@ -5,4 +5,5 @@
   NSPrefPaneIconFile = "DesktopBackground.tiff";
   NSPrefPaneIconLabel = Desktop;
   NSPrincipalClass = DesktopBackgroundPreferences;
+  GSPrefPaneLocalizesMainView = YES;
 }

@@ -1,0 +1,72 @@
+/* main.m:97, SystemPreferences.m:213, SystemPreferences.m:623, SystemPreferences.m:686, SystemPreferences.m:739 */
+"System Preferences" = "System Preferences";
+
+/* main.m:100 */
+"Info" = "Info";
+
+/* main.m:104 */
+"Info Panel..." = "Info Panel...";
+
+/* main.m:105 */
+"Help..." = "Help...";
+
+/* main.m:108 */
+"Edit" = "Edit";
+
+/* main.m:112 */
+"Cut" = "Cut";
+
+/* main.m:113 */
+"Copy" = "Copy";
+
+/* main.m:114 */
+"Paste" = "Paste";
+
+/* main.m:115 */
+"Select All" = "Select All";
+
+/* main.m:118 */
+"Windows" = "Windows";
+
+/* main.m:122 */
+"Arrange in Front" = "Arrange in Front";
+
+/* main.m:123 */
+"Miniaturize Window" = "Miniaturize Window";
+
+/* main.m:124 */
+"Close Window" = "Close Window";
+
+/* main.m:128 */
+"Services" = "Services";
+
+/* main.m:135 */
+"Hide" = "Hide";
+
+/* main.m:136 */
+"Hide Others" = "Hide Others";
+
+/* main.m:137, SystemPreferences.m:235 */
+"Show All" = "Show All";
+
+/* main.m:140 */
+"Quit" = "Quit";
+
+/* SystemPreferences.m:248 */
+"Search" = "Search";
+
+/* SystemPreferences.m:824 */
+"This preference pane is not compatible with your system." = "This preference pane is not compatible with your system.";
+
+/* SystemPreferences.m:827 */
+"Not Compatible" = "Not Compatible";
+
+/* SystemPreferences.m:827 */
+"OK" = "OK";
+
+/* Category headers (SPIconsView.m, looked up by name) */
+"Personal" = "Personal";
+"Hardware" = "Hardware";
+"Network" = "Network";
+"System" = "System";
+"Other" = "Other";

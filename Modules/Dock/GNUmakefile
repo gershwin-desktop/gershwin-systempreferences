@@ -16,7 +16,8 @@ Dock_PRINCIPAL_CLASS = DockPreferences
 
 Dock_RESOURCE_FILES = \
 Dock.tiff \
-Resources/English.lproj 
+Resources/English.lproj \
+Resources/Japanese.lproj 
 
 Dock_LANGUAGES = \
 Resources/English

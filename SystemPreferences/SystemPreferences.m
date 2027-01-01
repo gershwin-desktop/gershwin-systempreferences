@@ -49,6 +49,19 @@ static SystemPreferences *systemPreferences = nil;
 static NSFileHandle *dispatchMainQueueHandle = nil;
 NSString * const kSystemPreferencesServiceName = @"io.github.gershwin-desktop.SystemPreferencesService";
 
+/* The pane's label as the user reads it: its NSPrefPaneIconLabel, from
+   the bundle's InfoPlist.strings for the user's language when it has one.
+   Sorting and the category rules keep using the English label. */
+static NSString *SPDisplayLabel(NSBundle *bundle)
+{
+  NSString *l = [[bundle infoDictionary] objectForKey: @"NSPrefPaneIconLabel"];
+
+  if ([l length] == 0) {
+    return l;
+  }
+  return [bundle localizedStringForKey: @"NSPrefPaneIconLabel" value: l table: @"InfoPlist"];
+}
+
 @implementation SystemPreferences
 
 + (id)systemPreferences
@@ -182,7 +195,7 @@ NSString * const kSystemPreferencesServiceName = @"io.github.gershwin-desktop.Sy
                                        styleMask: style
                                          backing: NSBackingStoreRetained
                                            defer: NO];
-  [window setTitle: @"System Preferences"];
+  [window setTitle: NSLocalizedString(@"System Preferences", nil)];
   [window setDelegate: self];
   
   NSDebugLog(@"SystemPreferences: Creating content view");
@@ -204,7 +217,7 @@ NSString * const kSystemPreferencesServiceName = @"io.github.gershwin-desktop.Sy
   // aligns with the panes below (which use 24px side margins).
   const CGFloat toolbarSideMargin = 24.0;
   showAllButt = [[NSButton alloc] initWithFrame: NSMakeRect(toolbarSideMargin, (toolbarHeight - 20.0) / 2.0, 100, 20)];
-  [showAllButt setTitle: @"Show All"];
+  [showAllButt setTitle: NSLocalizedString(@"Show All", nil)];
   [showAllButt setButtonType: NSMomentaryPushInButton];
   [showAllButt setTarget: self];
   [showAllButt setAction: @selector(showAll:)];
@@ -218,7 +231,7 @@ NSString * const kSystemPreferencesServiceName = @"io.github.gershwin-desktop.Sy
   [searchField setDrawsBackground: NO];
   [[searchField cell] setDrawsBackground: NO];
   [[searchField cell] setBackgroundColor: [NSColor clearColor]];
-  [searchField setPlaceholderString: @"Search"];  
+  [searchField setPlaceholderString: NSLocalizedString(@"Search", nil)];  
   [searchField setAutoresizingMask: NSViewMinXMargin | NSViewMinYMargin];
   [topBar addSubview: searchField];
   [topBar release];
@@ -377,7 +390,7 @@ NSString * const kSystemPreferencesServiceName = @"io.github.gershwin-desktop.Sy
       SPIcon *icon;
       NSString *category = [dict objectForKey: @"NSPrefPaneCategory"];
 
-      icon = [[SPIcon alloc] initForPane: bundle iconImage: image labelString: lstr];
+      icon = [[SPIcon alloc] initForPane: bundle iconImage: image labelString: SPDisplayLabel(bundle)];
 
       volatile Class principalClass = Nil;
       NS_DURING
@@ -603,12 +616,11 @@ NSString * const kSystemPreferencesServiceName = @"io.github.gershwin-desktop.Sy
 
   // Update window title to match the selected pref pane's label
   {
-    NSDictionary *dict = [[pane bundle] infoDictionary];
-    NSString *lstr = [dict objectForKey: @"NSPrefPaneIconLabel"];
+    NSString *lstr = SPDisplayLabel([pane bundle]);
     if (lstr && [lstr length] > 0) {
       [window setTitle: lstr];
     } else {
-      [window setTitle: @"System Preferences"];
+      [window setTitle: NSLocalizedString(@"System Preferences", nil)];
     }
   }
 
@@ -678,7 +690,7 @@ NSString * const kSystemPreferencesServiceName = @"io.github.gershwin-desktop.Sy
     [currentPane didUnselect];
 
     // Reset the window title when showing the icons view
-    [window setTitle: @"System Preferences"];
+    [window setTitle: NSLocalizedString(@"System Preferences", nil)];
 
     // Do not resize or animate the window when returning to icons view.
 
@@ -733,7 +745,7 @@ NSString * const kSystemPreferencesServiceName = @"io.github.gershwin-desktop.Sy
     [searchField setStringValue: @""];
     [window makeFirstResponder: searchField];
   }
-  [window setTitle: @"System Preferences"];
+  [window setTitle: NSLocalizedString(@"System Preferences", nil)];
   [window close];
 }
 
@@ -823,10 +835,10 @@ NSString * const kSystemPreferencesServiceName = @"io.github.gershwin-desktop.Sy
     }
   }
   if (reason == nil) {
-    reason = @"This preference pane is not compatible with your system.";
+    reason = NSLocalizedString(@"This preference pane is not compatible with your system.", nil);
   }
   NSLog(@"NSRunAlertPanel: Not Compatible — %@", reason);
-  NSRunAlertPanel(@"Not Compatible", reason, @"OK", nil, nil);
+  NSRunAlertPanel(NSLocalizedString(@"Not Compatible", nil), reason, NSLocalizedString(@"OK", nil), nil, nil);
 }
 
 @end

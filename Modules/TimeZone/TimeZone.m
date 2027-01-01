@@ -22,6 +22,7 @@
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02111 USA.
  */
 
+#import "../PaneL10n.h"
 #import <AppKit/AppKit.h>
 #import "TimeZone.h"
 #import "MapView.h"
@@ -118,7 +119,7 @@ static void notifyClockExtra(void)
 }
 
 + (NSString *)compatibilityReason {
-  return @"No timezone data found";
+  return PPLocalizedString(@"No timezone data found");
 }
 
 - (void)dealloc
@@ -157,7 +158,7 @@ static void notifyClockExtra(void)
       utcCheckbox = [[NSButton alloc] initWithFrame:
         NSMakeRect(24, 398, 220, 18)];
       [utcCheckbox setButtonType: NSSwitchButton];
-      [utcCheckbox setTitle: @"Hardware clock is in UTC"];
+      [utcCheckbox setTitle: PPLocalizedString(@"Hardware clock is in UTC")];
       [utcCheckbox setState: isUTC ? NSOnState : NSOffState];
       [utcCheckbox setTarget: self];
       [utcCheckbox setAction: @selector(utcCheckboxAction:)];

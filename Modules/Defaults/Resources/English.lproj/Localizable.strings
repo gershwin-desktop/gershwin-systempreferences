@@ -47,3 +47,8 @@ If set to NO, the newly started copy runs, but has a different name (so it canno
 "XGPS-Shm" = "A boolean value which defaults to YES (as long as shared memory is available). If set to NO, shared memory is not used for various display specific operations.";
 
 
+
+/* buttons and search field */
+"Set" = "Set";
+"Default value" = "Default value";
+"Search" = "Search";

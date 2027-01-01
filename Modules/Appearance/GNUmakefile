@@ -18,7 +18,8 @@ Appearance_RESOURCE_FILES = \
 Appearance.tiff \
 gnustep_preview_128.tiff \
 no_preview.tiff \
-Resources/English.lproj 
+Resources/English.lproj \
+Resources/Japanese.lproj 
 
 Appearance_LANGUAGES = \
 Resources/English

@@ -94,50 +94,50 @@ void createMenu()
 	NSMenuItem *menuItem;
 	
 	// Main
-	mainmenu = AUTORELEASE ([[NSMenu alloc] initWithTitle: @"System Preferences"]);
+	mainmenu = AUTORELEASE ([[NSMenu alloc] initWithTitle: NSLocalizedString(@"System Preferences", nil)]);
 	
 	// Info 	
-	menuItem = addItemToMenu(mainmenu, @"Info", @"", nil, @"");
+	menuItem = addItemToMenu(mainmenu, NSLocalizedString(@"Info", nil), @"", nil, @"");
 	menu = [NSMenu new];
 	[mainmenu setSubmenu: menu forItem: menuItem];
 	RELEASE (menu);
-	addItemToMenu(menu, @"Info Panel...", @"", @"orderFrontStandardInfoPanel:", @"");
-	addItemToMenu(menu, @"Help...", @"", nil, @"?"); 
+	addItemToMenu(menu, NSLocalizedString(@"Info Panel...", nil), @"", @"orderFrontStandardInfoPanel:", @"");
+	addItemToMenu(menu, NSLocalizedString(@"Help...", nil), @"", nil, @"?"); 
   
 	// Edit
-	menuItem = addItemToMenu(mainmenu, @"Edit", @"", nil, @"");
+	menuItem = addItemToMenu(mainmenu, NSLocalizedString(@"Edit", nil), @"", nil, @"");
 	menu = [NSMenu new];
 	[mainmenu setSubmenu: menu forItem: menuItem];	
 	RELEASE (menu);
-	addItemToMenu(menu, @"Cut", @"", @"cut:", @"x");
-	addItemToMenu(menu, @"Copy", @"", @"copy:", @"c");
-	addItemToMenu(menu, @"Paste", @"", @"paste:", @"v");
-	addItemToMenu(menu, @"Select All", @"", @"selectAll:", @"a");
+	addItemToMenu(menu, NSLocalizedString(@"Cut", nil), @"", @"cut:", @"x");
+	addItemToMenu(menu, NSLocalizedString(@"Copy", nil), @"", @"copy:", @"c");
+	addItemToMenu(menu, NSLocalizedString(@"Paste", nil), @"", @"paste:", @"v");
+	addItemToMenu(menu, NSLocalizedString(@"Select All", nil), @"", @"selectAll:", @"a");
 		
 	// Windows
-	menuItem = addItemToMenu(mainmenu, @"Windows", @"", nil, @"");
+	menuItem = addItemToMenu(mainmenu, NSLocalizedString(@"Windows", nil), @"", nil, @"");
 	menu = [NSMenu new];
 	[mainmenu setSubmenu: menu forItem: menuItem];		
 	RELEASE (menu);
-	addItemToMenu(menu, @"Arrange in Front", @"", @"arrangeInFront:", @"");
-	addItemToMenu(menu, @"Miniaturize Window", @"", @"performMiniaturize:", @"m");
-	addItemToMenu(menu, @"Close Window", @"", @"performClose:", @"w");
+	addItemToMenu(menu, NSLocalizedString(@"Arrange in Front", nil), @"", @"arrangeInFront:", @"");
+	addItemToMenu(menu, NSLocalizedString(@"Miniaturize Window", nil), @"", @"performMiniaturize:", @"m");
+	addItemToMenu(menu, NSLocalizedString(@"Close Window", nil), @"", @"performClose:", @"w");
   [[NSApplication sharedApplication] setWindowsMenu: menu];
 
 	// Services 
-	menuItem = addItemToMenu(mainmenu, @"Services", @"", nil, @"");
+	menuItem = addItemToMenu(mainmenu, NSLocalizedString(@"Services", nil), @"", nil, @"");
 	menu = [NSMenu new];
 	[mainmenu setSubmenu: menu forItem: menuItem];		
 	RELEASE (menu);
 	[[NSApplication sharedApplication] setServicesMenu: menu];
 
 	// Hide
-	addItemToMenu(mainmenu, @"Hide", @"", @"hide:", @"h");
-	addItemToMenu(mainmenu, @"Hide Others", @"", @"hideOtherApplications:", @"H");
-	addItemToMenu(mainmenu, @"Show All", @"", @"unhideAllApplications:", @"");
+	addItemToMenu(mainmenu, NSLocalizedString(@"Hide", nil), @"", @"hide:", @"h");
+	addItemToMenu(mainmenu, NSLocalizedString(@"Hide Others", nil), @"", @"hideOtherApplications:", @"H");
+	addItemToMenu(mainmenu, NSLocalizedString(@"Show All", nil), @"", @"unhideAllApplications:", @"");
 	
 	// Quit
-	addItemToMenu(mainmenu, @"Quit", @"", @"terminate:", @"q");
+	addItemToMenu(mainmenu, NSLocalizedString(@"Quit", nil), @"", @"terminate:", @"q");
 
 	[[NSApplication sharedApplication] setMainMenu: mainmenu];		
 }

@@ -1,0 +1,4 @@
+/* Text of the Date and Time pane (its gorm and code) */
+"Set Location" = "\U5834\U6240\U3092\U8A2D\U5B9A";
+"No timezone data found" = "\U6642\U9593\U5E2F\U306E\U30C7\U30FC\U30BF\U304C\U898B\U3064\U304B\U308A\U307E\U305B\U3093";
+"Hardware clock is in UTC" = "\U30CF\U30FC\U30C9\U30A6\U30A7\U30A2\U6642\U8A08\U306FUTC";
