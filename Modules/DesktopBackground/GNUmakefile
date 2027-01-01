@@ -10,7 +10,8 @@ DesktopBackground_HAS_RESOURCE_BUNDLE = yes
 
 OBJCFLAGS += -Wall
 
-DesktopBackground_OBJC_FILES = DesktopBackgroundPreferences.m DesktopBackgroundSettings.m
+DesktopBackground_OBJC_FILES = DesktopBackgroundPreferences.m DesktopBackgroundPreview.m \
+DesktopBackgroundSettings.m
 
 DesktopBackground_PRINCIPAL_CLASS = DesktopBackgroundPreferences
 

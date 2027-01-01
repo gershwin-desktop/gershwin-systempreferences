@@ -2,6 +2,7 @@
 {
   CFBundleIdentifier = org.gnustep.userdefaultsprefs;
   NSExecutable = Defaults;
+  NSPrefPaneCategory = Other;
   NSPrefPaneIconFile = "Defaults.tiff";
   NSPrefPaneIconLabel = Defaults;
   NSPrincipalClass = Defaults;

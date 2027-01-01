@@ -14,7 +14,8 @@ typedef enum {
 
 typedef enum {
   DockSettingsStyleClassic = 0,
-  DockSettingsStyleModern = 1
+  DockSettingsStyleModern = 1,
+  DockSettingsStyle3D = 2
 } DockSettingsStyle;
 
 /* The Dock settings Workspace keeps in its defaults domain. Only keys the
@@ -39,6 +40,14 @@ typedef enum {
 - (void)setStyle:(DockSettingsStyle)style;
 - (BOOL)magnificationEnabled;
 - (void)setMagnificationEnabled:(BOOL)enabled;
+
+/* What the icon under the pointer grows to.  The sizes offered are the
+ * standard icon sizes above the 48 of an icon at rest, up to the largest the
+ * Dock draws, and are counted from the smallest.  A stored size
+ * between them reads as the nearest. */
++ (NSInteger)iconSizeCount;
+- (NSInteger)iconSizeIndex;
+- (void)setIconSizeIndex:(NSInteger)index;
 
 /* Only the keys that were set since -initWithDomain:. */
 - (NSDictionary *)changedDomain;

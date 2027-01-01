@@ -3,6 +3,7 @@
   CFBundleIdentifier = org.gnustep.internetmodule;
   NSExecutable = InternetModule;
   NSMainNibFile = InternetModule;
+  NSPrefPaneCategory = Network;
   NSPrefPaneIconFile = "InternetModule.tiff";
   NSPrefPaneIconLabel = Internet;
   NSPrincipalClass = InternetModule;

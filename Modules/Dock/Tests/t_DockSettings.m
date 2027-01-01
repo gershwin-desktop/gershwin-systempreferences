@@ -36,6 +36,19 @@ int main(void)
     RELEASE(s);
   END_SET("values read from the Workspace keys")
 
+  START_SET("the 3D style")
+    s = [[DockSettings alloc] initWithDomain:
+      [NSDictionary dictionaryWithObject: [NSNumber numberWithInt: 2]
+                                  forKey: @"dockstyle"]];
+    PASS([s style] == DockSettingsStyle3D, "dockstyle 2 is 3D");
+    RELEASE(s);
+    s = [[DockSettings alloc] initWithDomain:
+      [NSDictionary dictionaryWithObject: [NSNumber numberWithInt: 7]
+                                  forKey: @"dockstyle"]];
+    PASS([s style] == DockSettingsStyleClassic, "an unknown style reads as classic");
+    RELEASE(s);
+  END_SET("the 3D style")
+
   START_SET("writing")
     s = [[DockSettings alloc] initWithDomain: [NSDictionary dictionaryWithObject: @"keep"
                                                                          forKey: @"other"]];
@@ -55,6 +68,31 @@ int main(void)
     PASS(![out objectForKey: @"other"], "unrelated keys are not part of the change");
     RELEASE(s);
   END_SET("writing")
+
+  START_SET("the icon size")
+    s = [[DockSettings alloc] initWithDomain: [NSDictionary dictionary]];
+    PASS([DockSettings iconSizeCount] == 3, "three sizes are offered");
+    PASS([s iconSizeIndex] == 1, "the size defaults to 96");
+    [s setIconSizeIndex: 0];
+    PASS_EQUAL([[s changedDomain] objectForKey: @"docklargesize"],
+               [NSNumber numberWithInt: 64], "the first size is stored as 64");
+    [s setIconSizeIndex: 2];
+    PASS_EQUAL([[s changedDomain] objectForKey: @"docklargesize"],
+               [NSNumber numberWithInt: 128], "the last size is stored as 128");
+    PASS([s iconSizeIndex] == 2, "a size that was set is read back");
+    RELEASE(s);
+    s = [[DockSettings alloc] initWithDomain:
+      [NSDictionary dictionaryWithObject: [NSNumber numberWithInt: 70]
+                                  forKey: @"docklargesize"]];
+    PASS([s iconSizeIndex] == 0, "70 shows at the nearest size, 64");
+    PASS([[s changedDomain] count] == 0, "and is not rewritten by reading it");
+    RELEASE(s);
+    s = [[DockSettings alloc] initWithDomain:
+      [NSDictionary dictionaryWithObject: [NSNumber numberWithInt: 500]
+                                  forKey: @"docklargesize"]];
+    PASS([s iconSizeIndex] == 2, "a size above the range shows at the largest");
+    RELEASE(s);
+  END_SET("the icon size")
 
   START_SET("popup order")
     PASS([DockSettings positionForPopupIndex: 0] == DockSettingsPositionLeft, "row 0 left");

@@ -11,6 +11,29 @@ static NSString *const KeyUseImage = @"usebackimage";
 static NSString *const KeyImagePath = @"imagepath";
 static NSString *const KeyStyle = @"imagestyle";
 
+NSRect DesktopBackgroundPictureRect(NSSize picture, NSSize screen,
+                                    DesktopBackgroundStyle style)
+{
+  NSSize size = picture;
+
+  if (style == DesktopBackgroundStyleFit)
+    {
+      return NSMakeRect(0, 0, screen.width, screen.height);
+    }
+  if (style == DesktopBackgroundStyleTile)
+    {
+      return NSMakeRect(0, screen.height - picture.height, picture.width, picture.height);
+    }
+  if (style == DesktopBackgroundStyleScale)
+    {
+      CGFloat factor = MIN(screen.width / picture.width, screen.height / picture.height);
+
+      size = NSMakeSize(floor(picture.width * factor), floor(picture.height * factor));
+    }
+  return NSMakeRect(floor((screen.width - size.width) / 2),
+                    floor((screen.height - size.height) / 2), size.width, size.height);
+}
+
 @implementation DesktopBackgroundSettings
 
 - (id)initWithDomain:(NSDictionary *)aDomain
@@ -44,12 +67,12 @@ static NSString *const KeyStyle = @"imagestyle";
 {
   NSDictionary *color = [self storedValueForKey: KeyColor];
 
-  /* Workspace's built-in desktop color when nothing is stored. */
+  /* The color the desktop has when nothing is stored. */
   if (color == nil)
     {
-      *red = (CGFloat)0.39f;
-      *green = (CGFloat)0.51f;
-      *blue = (CGFloat)0.57f;
+      *red = (CGFloat)0.37f;
+      *green = (CGFloat)0.40f;
+      *blue = (CGFloat)0.44f;
       *alpha = 1.0;
       return;
     }

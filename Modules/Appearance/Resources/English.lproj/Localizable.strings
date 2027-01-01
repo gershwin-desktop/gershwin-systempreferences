@@ -1,0 +1,27 @@
+/* labels of the Appearance preference pane */
+
+"Theme" = "Theme";
+"Fonts" = "Fonts";
+"Blink menu items when chosen" = "Blink menu items when chosen";
+"Description:" = "Description:";
+"Authors:" = "Authors:";
+"Version:" = "Version:";
+"License:" = "License:";
+"Not stated" = "Not stated";
+"Default GNUstep theme" = "Default GNUstep theme";
+"Use Theme" = "Use Theme";
+"Used for:" = "Used for:";
+"Choose..." = "Choose...";
+"Not set" = "Not set";
+"Applications use a new font the next time they are opened." = "Applications use a new font the next time they are opened.";
+"Default Font" = "Default Font";
+"Label Font" = "Label Font";
+"Bold Font" = "Bold Font";
+"Menu Font" = "Menu Font";
+"Message Font" = "Message Font";
+"Palette Font" = "Palette Font";
+"Title Bar Font" = "Title Bar Font";
+"Tool Tip Font" = "Tool Tip Font";
+"Control Content Font" = "Control Content Font";
+"User Font" = "User Font";
+"User Fixed-Pitch Font" = "User Fixed-Pitch Font";

@@ -29,6 +29,7 @@
 #import "SystemPreferences.h"
 #import "SPIconsView.h"
 #import "SPIcon.h"
+#import "SPDefaultsWatcher.h"
 
 // Private libdispatch API for integrating the main queue with a foreign run loop.
 // Without this, blocks dispatched to dispatch_get_main_queue() from background
@@ -36,34 +37,12 @@
 extern int _dispatch_get_main_queue_handle_4CF(void);
 extern void _dispatch_main_queue_callback_4CF(void *msg);
 
-static NSArray<NSDictionary *> *kCategoryRules = nil;
-
-static void ensureCategoryRules(void)
-{
-  if (kCategoryRules == nil) {
-   kCategoryRules = [[NSArray alloc] initWithObjects:
-    @{ @"name": @"Personal",
-      @"keywords": @[ @"appearance", @"desktop", @"dock", @"language", @"text", @"security", @"spotlight", @"accessibility", @"fonts", @"colors", @"themes", @"global", @"screensaver" ],
-      @"identifiers": @[] },
-    @{ @"name": @"Hardware",
-      @"keywords": @[ @"cd", @"dvd", @"display", @"energy", @"keyboard", @"mouse", @"trackpad", @"printer", @"sound", @"displays" ],
-      @"identifiers": @[] },
-    @{ @"name": @"Network",
-      @"keywords": @[ @"network", @"internet", @"sharing", @"modem", @"wireless", @"wifi", @"bluetooth" ],
-      @"identifiers": @[] },
-    @{ @"name": @"System",
-      @"keywords": @[ @"accounts", @"date", @"time", @"startup", @"machine", @"timezone", @"system", @"defaults", @"modifier", @"volumes", @"filesystem", @"global" ],
-      @"identifiers": @[] },
-    nil];
-  }
-}
-
 @interface SystemPreferences ()
-- (NSString *)categoryForBundle:(NSBundle *)bundle label:(NSString *)label;
-- (void)openPaneFromCommandLineArguments;
-- (void)openPaneNamed:(NSString *)target;
+- (NSBundle *)paneBundleForTarget:(NSString *)target;
+- (BOOL)showPaneForTarget:(NSString *)target;
 - (void)loadPaneBundlesAndCreateIcons;
 - (void)showCompatibilityAlertForPane:(id)pane;
+- (void)updateShowAllButtonState;
 @end
 
 static SystemPreferences *systemPreferences = nil;
@@ -107,6 +86,8 @@ static NSString *SPDisplayLabel(NSBundle *bundle)
   RELEASE (searchField);
   RELEASE (showAllButt);
   RELEASE (lazyPaneCache);
+  RELEASE (pendingTarget);
+  RELEASE (defaultsWatcher);
     
   [super dealloc];
 }
@@ -240,7 +221,8 @@ static NSString *SPDisplayLabel(NSBundle *bundle)
   [showAllButt setButtonType: NSMomentaryPushInButton];
   [showAllButt setTarget: self];
   [showAllButt setAction: @selector(showAll:)];
-  [showAllButt setEnabled: YES];
+  // Starts with the icons view, so there is no pane to go back from yet
+  [showAllButt setHidden: YES];
   [showAllButt setAutoresizingMask: NSViewMaxXMargin | NSViewMinYMargin];
   [topBar addSubview: showAllButt];
 
@@ -296,6 +278,7 @@ static NSString *SPDisplayLabel(NSBundle *bundle)
 {
   NSTimeInterval t_start = [NSDate timeIntervalSinceReferenceDate];
 
+  defaultsWatcher = [SPDefaultsWatcher new];
   [window makeKeyAndOrderFront: nil];
   [window makeFirstResponder: searchField];
   NSLog(@"[TIMER] makeKeyAndOrderFront: %.4fs  launching deferred pane load",
@@ -306,9 +289,17 @@ static NSString *SPDisplayLabel(NSBundle *bundle)
             afterDelay: 0.05];
 }
 
+/* NSApplication also comes here with the arguments of the command line, so
+ * this one method opens panes by path as well as by name. */
 - (BOOL)application:(NSApplication *)app openFile:(NSString *)filename
 {
-  return NO;
+  if ([self showPaneForTarget: filename] == NO)
+    {
+      return NO;
+    }
+  [window makeKeyAndOrderFront: nil];
+  [NSApp activateIgnoringOtherApps: YES];
+  return YES;
 }
 
 - (BOOL)applicationShouldTerminateAfterLastWindowClosed:(NSApplication *)app
@@ -344,6 +335,7 @@ static NSString *SPDisplayLabel(NSBundle *bundle)
         }
       }
 
+      [self updateShowAllButtonState];
       [self updateDefaults];
     }
   return YES;
@@ -396,7 +388,7 @@ static NSString *SPDisplayLabel(NSBundle *bundle)
       NSImage *image = [[NSImage alloc] initWithContentsOfFile: ipath];
       NSString *lstr = [dict objectForKey: @"NSPrefPaneIconLabel"];
       SPIcon *icon;
-      NSString *category = [self categoryForBundle: bundle label: lstr];
+      NSString *category = [dict objectForKey: @"NSPrefPaneCategory"];
 
       icon = [[SPIcon alloc] initForPane: bundle iconImage: image labelString: SPDisplayLabel(bundle)];
 
@@ -438,7 +430,11 @@ static NSString *SPDisplayLabel(NSBundle *bundle)
     [iconsView tile];
     NSLog(@"[TIMER]   tile: %.4fs", [NSDate timeIntervalSinceReferenceDate] - t_tile);
 
-    [self openPaneFromCommandLineArguments];
+    panesLoaded = YES;
+    if (pendingTarget != nil) {
+      [self showPaneForTarget: pendingTarget];
+      DESTROY (pendingTarget);
+    }
     NSLog(@"[TIMER] loadPaneBundlesAndCreateIcons total: %.4fs",
           [NSDate timeIntervalSinceReferenceDate] - t_start);
   }
@@ -630,7 +626,14 @@ static NSString *SPDisplayLabel(NSBundle *bundle)
 
   // Do not resize or animate the window when switching panes.
 
-  [showAllButt setEnabled: YES];
+  [self updateShowAllButtonState];
+}
+
+// Show All only makes sense while a pane is loaded; on the icons view it
+// would do nothing but clear the search field, which ESC already covers.
+- (void)updateShowAllButtonState
+{
+  [showAllButt setHidden: (currentPane == nil)];
 }
 
 - (void)showAll:(id)sender
@@ -692,6 +695,7 @@ static NSString *SPDisplayLabel(NSBundle *bundle)
     // Do not resize or animate the window when returning to icons view.
 
     currentPane = nil;
+    [self updateShowAllButtonState];
   }
 }
 
@@ -734,6 +738,7 @@ static NSString *SPDisplayLabel(NSBundle *bundle)
   [(NSBox *)prefsBox setContentView: iconsView];
   [currentPane didUnselect];
   currentPane = nil;
+  [self updateShowAllButtonState];
   // Ensure search field is visible again when the icons view is shown
   if (searchField) {
     [searchField setHidden: NO];
@@ -744,43 +749,48 @@ static NSString *SPDisplayLabel(NSBundle *bundle)
   [window close];
 }
 
-- (void)openPaneFromCommandLineArguments
+/* A target is a pane's bundle identifier, its name, or the path of its
+ * bundle.  A path finds the pane of that name even if another domain's copy
+ * of it is the one in use. */
+- (NSBundle *)paneBundleForTarget:(NSString *)target
 {
-  NSArray *args = [[NSProcessInfo processInfo] arguments];
-  NSUInteger i;
-  NSString *target = nil;
+  NSString *name = target;
 
-  for (i = 1; i < [args count]; i++) {
-    NSString *arg = [args objectAtIndex: i];
-    if (![arg hasPrefix: @"-"]) {
-      target = arg;
-      break;
-    }
+  if ([[target pathExtension] isEqualToString: @"prefPane"]) {
+    name = [[target lastPathComponent] stringByDeletingPathExtension];
   }
 
-  if (target == nil) {
-    return;
-  }
-
-  [self openPaneNamed: target];
-}
-
-- (void)openPaneNamed:(NSString *)target
-{
   for (NSBundle *bndl in panes) {
-    NSString *paneName = [[bndl bundlePath] lastPathComponent];
-
-    if (paneName != nil) {
-      paneName = [paneName stringByDeletingPathExtension];
-    }
+    NSString *paneName = [[[bndl bundlePath] lastPathComponent]
+                           stringByDeletingPathExtension];
 
     if ([[bndl bundleIdentifier] isEqualToString: target]
-        || [paneName isEqualToString: target]) {
-      [window makeFirstResponder: nil];
-      [self clickOnIconOfPane: bndl];
-      break;
+        || [paneName isEqualToString: name]) {
+      return bndl;
     }
   }
+  return nil;
+}
+
+/* The panes are looked up shortly after launching, while the target of a
+ * launch arrives before that, so it is kept until they are there. */
+- (BOOL)showPaneForTarget:(NSString *)target
+{
+  NSBundle *bndl;
+
+  if (panesLoaded == NO) {
+    ASSIGN (pendingTarget, target);
+    return YES;
+  }
+
+  bndl = [self paneBundleForTarget: target];
+  if (bndl == nil) {
+    NSLog(@"No preference pane '%@'", target);
+    return NO;
+  }
+  [window makeFirstResponder: nil];
+  [self clickOnIconOfPane: bndl];
+  return YES;
 }
 
 - (oneway void)openPane:(NSString *)target
@@ -792,7 +802,7 @@ static NSString *SPDisplayLabel(NSBundle *bundle)
   if ([target length] == 0) {
     [self showIconsView];
   } else {
-    [self openPaneNamed: target];
+    [self showPaneForTarget: target];
   }
 
   [window makeKeyAndOrderFront: nil];
@@ -829,54 +839,6 @@ static NSString *SPDisplayLabel(NSBundle *bundle)
   }
   NSLog(@"NSRunAlertPanel: Not Compatible — %@", reason);
   NSRunAlertPanel(NSLocalizedString(@"Not Compatible", nil), reason, NSLocalizedString(@"OK", nil), nil, nil);
-}
-
-- (NSString *)categoryForBundle:(NSBundle *)bundle label:(NSString *)label
-{
-  NSDictionary *info = [bundle infoDictionary];
-  NSString *category = [info objectForKey: @"NSPrefPaneCategory"];
-
-  if ([category length] > 0) {
-    return category;
-  }
-
-  ensureCategoryRules();
-
-  NSString *lowerLabel = [[label lowercaseString] stringByTrimmingCharactersInSet: [NSCharacterSet whitespaceAndNewlineCharacterSet]];
-  if (lowerLabel == nil) {
-    lowerLabel = @"";
-  }
-
-  NSString *bundleID = [[bundle bundleIdentifier] lowercaseString];
-  if (bundleID == nil) {
-    bundleID = @"";
-  }
-
-  for (NSDictionary *rule in kCategoryRules) {
-    NSArray *keywords = [rule objectForKey: @"keywords"];
-    for (NSString *keyword in keywords) {
-      if ([keyword length] == 0) {
-        continue;
-      }
-
-      if ([lowerLabel rangeOfString: keyword].location != NSNotFound) {
-        return [rule objectForKey: @"name"];
-      }
-    }
-
-    NSArray *identifiers = [rule objectForKey: @"identifiers"];
-    for (NSString *identifier in identifiers) {
-      if ([identifier length] == 0) {
-        continue;
-      }
-
-      if ([bundleID rangeOfString: identifier].location != NSNotFound) {
-        return [rule objectForKey: @"name"];
-      }
-    }
-  }
-
-  return @"Other";
 }
 
 @end

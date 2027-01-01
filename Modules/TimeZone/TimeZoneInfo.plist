@@ -3,6 +3,7 @@
   CFBundleIdentifier = org.gnustep.timezonemodule;
   NSExecutable = TimeZone;
   NSMainNibFile = TimeZone;
+  NSPrefPaneCategory = System;
   NSPrefPaneIconFile = "TimeZone.tiff";
   NSPrefPaneIconLabel = "Date and Time";
   NSPrincipalClass = TimeZone;

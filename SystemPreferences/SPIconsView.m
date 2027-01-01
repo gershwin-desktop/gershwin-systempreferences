@@ -3,22 +3,8 @@
 #include "SPIconsView.h"
 #include "SPIcon.h"
 
-/* The width of an icon's cell. A language whose labels need more room (a
-   Japanese label has no spaces to break at) sets "SPIconCellWidth" in its
-   Localizable.strings; others keep 56. */
-static CGFloat SPIconCellWidth(void)
-{
-  static CGFloat width = 0;
-
-  if (width == 0) {
-    width = [[[NSBundle mainBundle] localizedStringForKey: @"SPIconCellWidth"
-                                                    value: @"56"
-                                                    table: nil] floatValue];
-    width = MAX(width, 56);
-  }
-  return width;
-}
-#define ICONW SPIconCellWidth()
+// Wide enough for the names of the panes, seven to a row.
+#define ICONW 80
 #define ICONH 52
 #define CONTENT_MARGIN 12
 // Side margin matches METRICS_CONTENT_SIDE_MARGIN (24) used by the panes,
@@ -29,7 +15,7 @@ static CGFloat SPIconCellWidth(void)
 #define HEADER_HEIGHT 14
 #define HEADER_ICON_GAP 6
 #define CATEGORY_SPACING 6
-#define ICON_HORIZONTAL_SPACING 18
+#define ICON_HORIZONTAL_SPACING 5
 #define ICON_VERTICAL_SPACING 4
 
 static NSArray<NSString *> *preferredCategoryOrder(void)

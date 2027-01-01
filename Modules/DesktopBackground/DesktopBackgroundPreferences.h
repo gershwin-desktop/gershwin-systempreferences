@@ -5,10 +5,11 @@
  */
 #import <Foundation/Foundation.h>
 #import "PreferencePanes.h"
+#import "DesktopBackgroundPreview.h"
 
 @class NSBox, NSButton, NSColorWell, NSPopUpButton, NSTextField;
 
-@interface DesktopBackgroundPreferences : NSPreferencePane
+@interface DesktopBackgroundPreferences : NSPreferencePane <DesktopBackgroundPreviewDelegate>
 {
   NSView *mainView;
   NSBox *backgroundBox;
@@ -20,6 +21,7 @@
   NSButton *chooseButton;
   NSTextField *styleLabel;
   NSPopUpButton *stylePopUp;
+  DesktopBackgroundPreview *preview;
 }
 
 - (void)relayoutForSize:(NSSize)size;

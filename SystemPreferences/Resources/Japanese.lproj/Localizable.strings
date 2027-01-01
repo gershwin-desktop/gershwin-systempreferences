@@ -71,7 +71,5 @@
 "System" = "\U30B7\U30B9\U30C6\U30E0";
 "Other" = "\U305D\U306E\U4ED6";
 
-/* Layout for Japanese labels, which have no spaces to break at: a wider
-   icon cell (about seven characters) and up to two lines per label. */
-"SPIconCellWidth" = "76";
+/* Japanese labels have no spaces to break at: up to two lines per label. */
 "SPIconLabelLines" = "2";

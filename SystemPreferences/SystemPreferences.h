@@ -31,6 +31,7 @@
 @class NSWindow;
 @class NSBox;
 @class SPIconsView;
+@class SPDefaultsWatcher;
 
 extern NSString * const kSystemPreferencesServiceName;
 
@@ -55,6 +56,9 @@ extern NSString * const kSystemPreferencesServiceName;
   NSNotificationCenter *nc;
   NSMutableDictionary *lazyPaneCache;
   NSConnection *doConn;
+  BOOL panesLoaded;
+  NSString *pendingTarget;
+  SPDefaultsWatcher *defaultsWatcher;
 }
 
 + (id)systemPreferences;

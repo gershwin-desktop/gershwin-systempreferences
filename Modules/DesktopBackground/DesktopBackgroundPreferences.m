@@ -13,7 +13,8 @@ static NSString *const WorkspaceDomain = @"org.gnustep.Workspace";
 
 static const CGFloat PaneWidth = 640.0;
 static const CGFloat PaneHeight = 440.0;
-static const CGFloat LabelWidth = 110.0;
+static const CGFloat MinimumLabelWidth = 110.0;
+static const CGFloat PreviewWidth = 224.0;
 
 @interface DesktopBackgroundMainView : NSView
 {
@@ -78,10 +79,41 @@ static const CGFloat LabelWidth = 110.0;
 {
   [super willSelect];
   [self reloadControls];
+  /* Another application may set the background while the pane is shown. */
+  [self stopFollowingDefaults];
+  [[NSNotificationCenter defaultCenter]
+    addObserver: self
+       selector: @selector(defaultsDidChange:)
+           name: NSUserDefaultsDidChangeNotification
+         object: [NSUserDefaults standardUserDefaults]];
+}
+
+- (void)willUnselect
+{
+  [self stopFollowingDefaults];
+  /* The color panel must not go on to change a pane that is gone. */
+  [colorWell deactivate];
+  [super willUnselect];
+}
+
+- (void)stopFollowingDefaults
+{
+  [[NSNotificationCenter defaultCenter]
+    removeObserver: self
+              name: NSUserDefaultsDidChangeNotification
+            object: nil];
+}
+
+- (void)defaultsDidChange:(NSNotification *)notification
+{
+  [self reloadControls];
 }
 
 - (void)dealloc
 {
+  [self stopFollowingDefaults];
+  [preview setDelegate: nil];
+  [preview release];
   [mainView release];
   [backgroundBox release];
   [colorLabel release];
@@ -155,16 +187,16 @@ static const CGFloat LabelWidth = 110.0;
   [backgroundBox setBoxType: NSBoxPrimary];
   [backgroundBox setBorderType: NSBezelBorder];
   [backgroundBox setTitlePosition: NSAtTop];
-  [backgroundBox setTitle: [self localized: @"Desktop Background"]];
+  [backgroundBox setTitle: [self localized: @"Desktop Picture"]];
   [view addSubview: backgroundBox];
 
   colorLabel = [self labelWithText: [self localized: @"Color:"]];
   colorWell = [[NSColorWell alloc] initWithFrame: NSZeroRect];
   [colorWell setTarget: self];
   [colorWell setAction: @selector(colorChanged:)];
-  useImageCheck = [self checkboxWithTitle: [self localized: @"Use Image"]
+  useImageCheck = [self checkboxWithTitle: [self localized: @"Use Picture"]
                                    action: @selector(useImageChanged:)];
-  imageLabel = [self labelWithText: [self localized: @"Image:"]];
+  imageLabel = [self labelWithText: [self localized: @"Picture:"]];
   imageField = [self labelWithText: @""];
   [imageField setAlignment: NSTextAlignmentLeft];
   [[imageField cell] setLineBreakMode: NSLineBreakByTruncatingMiddle];
@@ -174,10 +206,14 @@ static const CGFloat LabelWidth = 110.0;
   [chooseButton setTitle: [self localized: @"Choose..."]];
   [chooseButton setTarget: self];
   [chooseButton setAction: @selector(chooseImage:)];
-  styleLabel = [self labelWithText: [self localized: @"Style:"]];
+  styleLabel = [self labelWithText: [self localized: @"Placement:"]];
   stylePopUp = [self popUpWithTitles:
     [NSArray arrayWithObjects: @"Center", @"Fit", @"Tile", @"Scale", nil]
                               action: @selector(styleChanged:)];
+
+  preview = [[DesktopBackgroundPreview alloc] initWithFrame: NSZeroRect];
+  [preview setPrompt: [self localized: @"Drop a picture file here"]];
+  [preview setDelegate: self];
 
   content = [backgroundBox contentView];
   [content addSubview: colorLabel];
@@ -188,9 +224,21 @@ static const CGFloat LabelWidth = 110.0;
   [content addSubview: chooseButton];
   [content addSubview: styleLabel];
   [content addSubview: stylePopUp];
+  [content addSubview: preview];
 
   [self relayoutForSize: [view bounds].size];
   return view;
+}
+
+/* Wide enough for the longest label in the user's language. */
+- (CGFloat)labelWidth
+{
+  CGFloat width = MinimumLabelWidth;
+
+  width = MAX(width, ceil([[colorLabel cell] cellSize].width));
+  width = MAX(width, ceil([[imageLabel cell] cellSize].width));
+  width = MAX(width, ceil([[styleLabel cell] cellSize].width));
+  return width;
 }
 
 - (void)relayoutForSize:(NSSize)size
@@ -199,12 +247,15 @@ static const CGFloat LabelWidth = 110.0;
   const CGFloat checkH = METRICS_RADIO_BUTTON_SIZE;
   const CGFloat popH = METRICS_TEXT_INPUT_FIELD_HEIGHT;
   const CGFloat gap = METRICS_SPACE_8;
-  const CGFloat buttonW = 100.0;
+  const CGFloat buttonW = MAX(METRICS_BUTTON_MIN_WIDTH,
+                              ceil([[chooseButton cell] cellSize].width));
+  const NSSize previewSize = [DesktopBackgroundPreview sizeForWidth: PreviewWidth];
   /* title inset + top pad + rows + bottom pad, see gershwin-ui-metrics */
   const CGFloat titleInset = 14.0;
   CGFloat boxH = titleInset + pad + popH + gap + checkH + gap + popH + gap
-                 + popH + pad;
+                 + popH + METRICS_SPACE_16 + previewSize.height + pad;
   CGFloat boxW = size.width - 2 * METRICS_CONTENT_SIDE_MARGIN;
+  CGFloat labelW = [self labelWidth];
   CGFloat cw, ch, y, fieldX;
 
   if (backgroundBox == nil)
@@ -217,33 +268,41 @@ static const CGFloat LabelWidth = 110.0;
 
   cw = [[backgroundBox contentView] bounds].size.width;
   ch = [[backgroundBox contentView] bounds].size.height;
-  fieldX = pad + LabelWidth + gap;
+  fieldX = pad + labelW + gap;
 
   y = ch - pad - popH;
-  [colorLabel setFrame: NSMakeRect(pad, y + 3, LabelWidth, 17)];
+  [colorLabel setFrame: NSMakeRect(pad, y + 3, labelW, 17)];
   [colorWell setFrame: NSMakeRect(fieldX, y, 60, popH)];
   y -= gap + checkH;
   [useImageCheck setFrame: NSMakeRect(fieldX, y, cw - fieldX - pad, checkH)];
   y -= gap + popH;
-  [imageLabel setFrame: NSMakeRect(pad, y + 3, LabelWidth, 17)];
+  [imageLabel setFrame: NSMakeRect(pad, y + 3, labelW, 17)];
   [chooseButton setFrame: NSMakeRect(cw - pad - buttonW, y, buttonW, popH)];
   [imageField setFrame: NSMakeRect(fieldX, y + 3,
                                    cw - pad - buttonW - gap - fieldX, 17)];
   y -= gap + popH;
-  [styleLabel setFrame: NSMakeRect(pad, y + 3, LabelWidth, 17)];
+  [styleLabel setFrame: NSMakeRect(pad, y + 3, labelW, 17)];
   [stylePopUp setFrame: NSMakeRect(fieldX, y, cw - fieldX - pad, popH)];
+  y -= METRICS_SPACE_16 + previewSize.height;
+  [preview setFrame: NSMakeRect(fieldX, y, previewSize.width, previewSize.height)];
 }
 
 #pragma mark - defaults
 
+/* A domain of another application is read from its file only once, so a new
+ * reader is needed to see what was written since. */
+- (NSUserDefaults *)freshDefaults
+{
+  NSUserDefaults *defaults = [[NSUserDefaults new] autorelease];
+
+  [defaults synchronize];
+  return defaults;
+}
+
 - (DesktopBackgroundSettings *)currentSettings
 {
-  NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
-
-  /* Another process (Workspace) may have written since we last looked. */
-  [defaults synchronize];
   return [[[DesktopBackgroundSettings alloc] initWithDomain:
-    [defaults persistentDomainForName: WorkspaceDomain]] autorelease];
+    [[self freshDefaults] persistentDomainForName: WorkspaceDomain]] autorelease];
 }
 
 /* Workspace keeps its icon settings in the same "desktopinfo" dictionary,
@@ -251,7 +310,7 @@ static const CGFloat LabelWidth = 110.0;
  * alone. */
 - (void)saveSettings:(DesktopBackgroundSettings *)settings
 {
-  NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
+  NSUserDefaults *defaults = [self freshDefaults];
   NSMutableDictionary *domain;
 
   domain = [[[defaults persistentDomainForName: WorkspaceDomain] mutableCopy] autorelease];
@@ -262,15 +321,28 @@ static const CGFloat LabelWidth = 110.0;
   [defaults synchronize];
 }
 
+- (NSColor *)colorOfSettings:(DesktopBackgroundSettings *)settings
+{
+  CGFloat r, g, b, a;
+
+  [settings getRed: &r green: &g blue: &b alpha: &a];
+  return [NSColor colorWithCalibratedRed: r green: g blue: b alpha: a];
+}
+
 - (void)reloadControls
 {
   DesktopBackgroundSettings *settings = [self currentSettings];
   NSString *path = [settings imagePath];
   BOOL useImage = [settings useImage];
-  CGFloat r, g, b, a;
+  NSColor *color = [self colorOfSettings: settings];
 
-  [settings getRed: &r green: &g blue: &b alpha: &a];
-  [colorWell setColor: [NSColor colorWithCalibratedRed: r green: g blue: b alpha: a]];
+  /* A well in use would hand its color on to the color panel, under the
+   * hands of the user. */
+  if (![colorWell isActive])
+    {
+      [colorWell setColor: color];
+    }
+  [preview showColor: color picture: useImage ? path : nil style: [settings style]];
   [useImageCheck setState: useImage ? NSOnState : NSOffState];
   [imageField setStringValue: path ? path : [self localized: @"None"]];
   [stylePopUp selectItemAtIndex: [settings style]];
@@ -292,6 +364,7 @@ static const CGFloat LabelWidth = 110.0;
   [color getRed: &r green: &g blue: &b alpha: &a];
   [settings setRed: r green: g blue: b alpha: a];
   [self saveSettings: settings];
+  [self reloadControls];
 }
 
 - (void)useImageChanged:(id)sender
@@ -306,8 +379,6 @@ static const CGFloat LabelWidth = 110.0;
 - (void)chooseImage:(id)sender
 {
   NSOpenPanel *panel = [NSOpenPanel openPanel];
-  DesktopBackgroundSettings *settings;
-  NSString *path;
 
   [panel setAllowsMultipleSelection: NO];
   [panel setCanChooseDirectories: NO];
@@ -315,8 +386,18 @@ static const CGFloat LabelWidth = 110.0;
   if ([panel runModal] != NSOKButton)
     return;
 
-  path = [[panel URL] path];
-  settings = [self currentSettings];
+  [self usePicture: [[panel URL] path]];
+}
+
+- (void)preview:(DesktopBackgroundPreview *)aPreview didReceivePicture:(NSString *)path
+{
+  [self usePicture: path];
+}
+
+- (void)usePicture:(NSString *)path
+{
+  DesktopBackgroundSettings *settings = [self currentSettings];
+
   [settings setImagePath: path];
   /* Picking an image is asking to see it. */
   [settings setUseImage: YES];
@@ -330,6 +411,7 @@ static const CGFloat LabelWidth = 110.0;
 
   [settings setStyle: (DesktopBackgroundStyle)[stylePopUp indexOfSelectedItem]];
   [self saveSettings: settings];
+  [self reloadControls];
 }
 
 @end
